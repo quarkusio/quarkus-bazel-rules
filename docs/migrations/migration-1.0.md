@@ -6,8 +6,13 @@ Releases `0.1.0` to `0.8.0` were published to the Bazel Central Registry as
 `com_clementguillot_rules_quarkus`; that module receives no further releases.
 
 The rules behave the same, apart from the new names and the supported Quarkus
-versions: 1.0 supports the latest LTS patch releases, `3.33.4.1` and
-`3.40.1.1`, while `0.8.0` supports `3.33.4` and `3.40.1`.
+versions: 1.0 supports the latest LTS patch releases, `3.33.5` and
+`3.40.2`, while `0.8.0` supports `3.33.4` and `3.40.1`.
+
+Already using `rules_quarkus` 1.0.x? For `1.0.2`, update the rules dependency
+and follow step 2 below: the toolchain version, platform BOM, and explicit
+Quarkus artifact versions must move together, followed by a Maven lock repin.
+The module name and BUILD declarations remain the same.
 
 ## What changed
 
@@ -44,14 +49,14 @@ use_repo(quarkus, "rules_quarkus")
 After:
 
 ```starlark
-bazel_dep(name = "rules_quarkus", version = "1.0.0")
+bazel_dep(name = "rules_quarkus", version = "1.0.2")
 
 quarkus = use_extension(
     "@rules_quarkus//quarkus:extensions.bzl",
     "quarkus",
 )
 quarkus.toolchain(
-    quarkus_version = "3.40.1.1",
+    quarkus_version = "3.40.2",
     lock_file = "//:maven_install.json",
 )
 use_repo(quarkus, "quarkus")
@@ -65,14 +70,14 @@ Also rename the module in any `git_override`, `archive_override`, or
 
 | `0.8.0` | 1.0 |
 |---|---|
-| `3.33.4` | `3.33.4.1` |
-| `3.40.1` | `3.40.1.1` |
+| `3.33.4` | `3.33.5` |
+| `3.40.1` | `3.40.2` |
 
 Use the new patch release everywhere the workspace names a Quarkus version:
 `quarkus_version`, the platform BOM in `maven.install(boms = [...])`, and any
 Quarkus artifact pinned with an explicit version. For example, replace
 `io.quarkus.platform:quarkus-bom:3.40.1` with
-`io.quarkus.platform:quarkus-bom:3.40.1.1`. Then re-pin the Maven lock file:
+`io.quarkus.platform:quarkus-bom:3.40.2`. Then re-pin the Maven lock file:
 
 ```bash
 REPIN=1 bazel run @maven//:pin
@@ -100,5 +105,7 @@ A partial migration fails with errors that do not mention the rename:
 - **`No repository visible as '@com_clementguillot_rules_quarkus'`**: a label
   still uses the old module name. Replace it with `@rules_quarkus`.
 - **`Unsupported Quarkus version '3.40.1': the quarkifier is coupled to exact patch versions`**:
-  `quarkus_version` still names a version that only `0.8.0` supports. Follow
-  step 2.
+  `quarkus_version` still names a superseded patch. This also applies to
+  `3.33.4.1` / `3.40.1.1` from `1.0.0` and `3.33.4.2` / `3.40.1.2` from
+  `1.0.1`. Follow step 2, updating the toolchain, platform BOM, and explicit
+  artifact versions together before repinning.
