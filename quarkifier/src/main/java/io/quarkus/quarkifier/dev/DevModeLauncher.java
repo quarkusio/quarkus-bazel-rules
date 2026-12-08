@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
@@ -40,6 +41,13 @@ import org.jboss.logging.Logger;
 public final class DevModeLauncher {
 
   private static final Logger LOGGER = Logger.getLogger(DevModeLauncher.class);
+
+  /**
+   * Environment variable naming a port on which the dev child JVM listens for a JDWP debugger. It
+   * is deliberately not {@code JAVA_TOOL_OPTIONS}, which the outer Quarkifier JVM would inherit and
+   * try to bind to the same port.
+   */
+  static final String DEBUG_PORT_ENV = "QUARKUS_DEBUG_PORT";
 
   private DevModeLauncher() {}
 
@@ -107,6 +115,15 @@ public final class DevModeLauncher {
     }
   }
 
+  /** Returns the JDWP agent argument for {@code port}, or empty when no port is requested. */
+  static Optional<String> jdwpAgentArg(String port) {
+    if (port == null || port.isBlank()) {
+      return Optional.empty();
+    }
+    return Optional.of(
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:" + port.trim());
+  }
+
   /** Starts the child JVM running {@link DevModeMain} from the dev jar. */
   private static Process startDevProcess(
       QuarkifierConfig config, Path serializedModel, Path serializedTestModel, Path devJar)
@@ -124,6 +141,7 @@ public final class DevModeLauncher {
     if (config.continuousTesting() != null) {
       cmd.addAll(config.continuousTesting().jvmArgs());
     }
+    jdwpAgentArg(System.getenv(DEBUG_PORT_ENV)).ifPresent(cmd::add);
     cmd.add("-Djava.util.logging.manager=org.jboss.logmanager.LogManager");
     // Required for jboss-threads on Java 24+
     cmd.add("--add-opens");

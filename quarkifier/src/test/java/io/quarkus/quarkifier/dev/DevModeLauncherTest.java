@@ -194,6 +194,19 @@ class DevModeLauncherTest {
   }
 
   @Test
+  void jdwpAgentArg_withPort_listensOnThatPort() {
+    assertEquals(
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005",
+        DevModeLauncher.jdwpAgentArg(" 5005 ").orElseThrow());
+  }
+
+  @Test
+  void jdwpAgentArg_withoutPort_isEmpty() {
+    assertTrue(DevModeLauncher.jdwpAgentArg(null).isEmpty());
+    assertTrue(DevModeLauncher.jdwpAgentArg("  ").isEmpty());
+  }
+
+  @Test
   void buildDevModeContext_withConsoleContinuousTesting_usesTestModeEntryPoint() {
     var context =
         DevModeLauncher.buildDevModeContext(
