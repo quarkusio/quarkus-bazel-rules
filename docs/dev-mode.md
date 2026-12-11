@@ -501,7 +501,7 @@ Set `QUARKUS_DEBUG_PORT` to make the dev-mode application JVM listen for a JDWP 
 QUARKUS_DEBUG_PORT=5005 bazel run //app:app_dev
 ```
 
-The log shows `Listening for transport dt_socket at address: 5005`; attach a remote JVM debugger to that port. The agent is added to the child JVM only. Do not use `JAVA_TOOL_OPTIONS` for this: both the Quarkifier JVM and the child JVM inherit it and fail with `Address already in use`.
+The log shows a `Listening for transport dt_socket at address: …` line; attach a remote JVM debugger to that port. The debugger listens on `127.0.0.1` only, because JDWP is unauthenticated, so it is reachable from the local machine but not from the network. The value must be a port number between 1 and 65535; anything else fails the launch with an error naming `QUARKUS_DEBUG_PORT`. The agent is added to the child JVM only. Do not use `JAVA_TOOL_OPTIONS` for this: both the Quarkifier JVM and the child JVM inherit it and fail with `Address already in use`.
 
 ## Troubleshooting
 

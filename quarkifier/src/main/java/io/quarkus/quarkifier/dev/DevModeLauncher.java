@@ -115,13 +115,33 @@ public final class DevModeLauncher {
     }
   }
 
-  /** Returns the JDWP agent argument for {@code port}, or empty when no port is requested. */
+  /**
+   * Returns the JDWP agent argument for {@code port}, or empty when no port is requested. The agent
+   * listens on the loopback interface only, because JDWP is unauthenticated.
+   *
+   * @throws IllegalArgumentException if {@code port} is not an integer between 1 and 65535
+   */
   static Optional<String> jdwpAgentArg(String port) {
     if (port == null || port.isBlank()) {
       return Optional.empty();
     }
+    String trimmed = port.trim();
+    int number;
+    try {
+      number = Integer.parseInt(trimmed);
+    } catch (NumberFormatException e) {
+      throw invalidDebugPort(trimmed);
+    }
+    if (number < 1 || number > 65535) {
+      throw invalidDebugPort(trimmed);
+    }
     return Optional.of(
-        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:" + port.trim());
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:" + number);
+  }
+
+  private static IllegalArgumentException invalidDebugPort(String value) {
+    return new IllegalArgumentException(
+        DEBUG_PORT_ENV + " must be a port number between 1 and 65535, but was '" + value + "'");
   }
 
   /** Starts the child JVM running {@link DevModeMain} from the dev jar. */

@@ -196,8 +196,28 @@ class DevModeLauncherTest {
   @Test
   void jdwpAgentArg_withPort_listensOnThatPort() {
     assertEquals(
-        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005",
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005",
         DevModeLauncher.jdwpAgentArg(" 5005 ").orElseThrow());
+  }
+
+  @Test
+  void jdwpAgentArg_acceptsPortBounds() {
+    assertTrue(DevModeLauncher.jdwpAgentArg("1").orElseThrow().endsWith("address=127.0.0.1:1"));
+    assertTrue(
+        DevModeLauncher.jdwpAgentArg("65535").orElseThrow().endsWith("address=127.0.0.1:65535"));
+  }
+
+  @Test
+  void jdwpAgentArg_rejectsInvalidPort() {
+    for (String invalid : List.of("0", "-1", "65536", "70000", "abc", "5005x", "50 05")) {
+      var e =
+          assertThrows(
+              IllegalArgumentException.class,
+              () -> DevModeLauncher.jdwpAgentArg(invalid),
+              "port: " + invalid);
+      assertTrue(e.getMessage().contains("QUARKUS_DEBUG_PORT"), e.getMessage());
+      assertTrue(e.getMessage().contains(invalid), e.getMessage());
+    }
   }
 
   @Test
