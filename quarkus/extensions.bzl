@@ -726,6 +726,7 @@ def _coursier_fetch(rctx, java, artifacts, report_path, forced_versions = [], bo
         artifact_types,
         "--json-output-file",
         report_path,
+        "--no-default",
         "--repository",
         rctx.attr.repository_url,
     ]
@@ -802,6 +803,7 @@ def _fetch_runtime_jars_for_discovery(rctx, java):
             _CLASSPATH_ARTIFACT_TYPES,
             "--json-output-file",
             report_path,
+            "--no-default",
             "--repository",
             rctx.attr.repository_url,
         ]
@@ -2068,6 +2070,8 @@ def _quarkus_impl(mctx):
     }
     if tc.lock_file:
         repo_attrs["lock_file"] = tc.lock_file
+    if tc.repository_url:
+        repo_attrs["repository_url"] = tc.repository_url
     repo_attrs.update(_quarkifier_repo_attrs(tc, minor))
 
     fallback_java = _REMOTE_JDK_JAVA.get(_host_platform_key(mctx.os))
@@ -2108,6 +2112,15 @@ Label pointing to a file in the rules_quarkus source directory. The parent
 directory is used to build the quarkifier deploy jar locally.
 Used for local development and e2e testing.
 Example: '@rules_quarkus//:MODULE.bazel'
+""",
+        ),
+        "repository_url": attr.string(
+            doc = """\
+Maven repository URL Coursier resolves Quarkus deployment artifacts from,
+overriding Maven Central. Coursier runs as a separate subprocess, so Bazel's
+`--downloader_config` rewrite rules do not apply; use this to point it at an
+internal Maven mirror or proxy. Coursier is invoked with `--no-default`, so it
+resolves only from this repository.
 """,
         ),
         "quarkus_version": attr.string(
