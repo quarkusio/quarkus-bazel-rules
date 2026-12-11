@@ -130,18 +130,19 @@ public final class DevModeLauncher {
     try {
       number = Integer.parseInt(trimmed);
     } catch (NumberFormatException e) {
-      throw invalidDebugPort(trimmed);
+      throw invalidDebugPort(trimmed, e);
     }
-    if (number < 1 || number > 65535) {
-      throw invalidDebugPort(trimmed);
+    if (number < 1 || number > 65_535) {
+      throw invalidDebugPort(trimmed, null);
     }
     return Optional.of(
         "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:" + number);
   }
 
-  private static IllegalArgumentException invalidDebugPort(String value) {
+  private static IllegalArgumentException invalidDebugPort(String value, Throwable cause) {
     return new IllegalArgumentException(
-        DEBUG_PORT_ENV + " must be a port number between 1 and 65535, but was '" + value + "'");
+        DEBUG_PORT_ENV + " must be a port number between 1 and 65535, but was '" + value + "'",
+        cause);
   }
 
   /** Starts the child JVM running {@link DevModeMain} from the dev jar. */
