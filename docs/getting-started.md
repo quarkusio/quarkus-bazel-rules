@@ -86,6 +86,8 @@ different `MODULE.bazel` configurations.
 | `lock_file` | `None` | Path to `maven_install.json` for extension auto-discovery |
 | `extension_group_prefixes` | `["io.quarkus", "io.quarkiverse."]` | Deprecated compatibility option; descriptor discovery no longer filters by groupId |
 | `quarkifier_source_dir` | `None` | Label in the rules_quarkus source dir for local dev builds |
+| `quarkifier_remote_cache` | `None` | gRPC remote cache for the nested `quarkifier_source_dir` build; only used when the `CI` environment variable is set |
+| `quarkifier_downloader_config` | `None` | Bazel downloader config rules for the nested `quarkifier_source_dir` build; only used when `CI` is set |
 | `platform_boms` | `["io.quarkus.platform:quarkus-bom:<quarkus_version>"]` | Quarkus platform BOM imports (G:A:V). They populate the model's platform metadata and manage versions when resolving deployment and conditional artifacts |
 | `quarkifier_sha256` | `""` | SHA-256 pin for the quarkifier jar download. Released versions carry their own checksums, so this is only needed with `git_override`/`archive_override` (the build prints the hash to pin when verification is off) |
 

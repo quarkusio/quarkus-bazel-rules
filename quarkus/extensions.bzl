@@ -499,13 +499,21 @@ def _build_quarkifier_from_source(rctx):
             nested_environment["USE_BAZEL_VERSION"] = pinned_bazel_version
 
     # Batch mode avoids leaving a nested Bazel server behind when a consumer is interrupted. The
-    # pinned version and Bazel's output-base lock make this warm cache safe to share across local
-    # consumer workspaces.
-    nested_output_base = src_workspace + "/.bazel-nested-builds/" + nested_bazel_version + "-batch-v1"
+    # pinned version and Bazel's output-base lock keep this cache safe. It lives under the
+    # repository directory because the source directory can be an external Bzlmod repo, and Bazel
+    # refuses to place an output base inside its repository contents cache.
+    nested_output_base = str(rctx.path(".")) + "/.bazel-nested-builds/" + nested_bazel_version + "-batch-v1"
     nested_symlink_prefix = nested_output_base + "/workspace-"
 
     target = rctx.attr.quarkifier_build_target
     deploy_jar = nested_symlink_prefix + "bin/" + target.lstrip("/").replace(":", "/")
+
+    extra_args = []
+    if rctx.attr.quarkifier_remote_cache and rctx.os.environ.get("CI"):
+        extra_args.append("--remote_cache=" + rctx.attr.quarkifier_remote_cache)
+    if rctx.attr.quarkifier_downloader_config and rctx.os.environ.get("CI"):
+        rctx.file("downloader_config", rctx.attr.quarkifier_downloader_config)
+        extra_args.append("--downloader_config=" + str(rctx.path("downloader_config")))
 
     rctx.report_progress("Building {} from source".format(target))
     build_result = rctx.execute(
@@ -517,7 +525,7 @@ def _build_quarkifier_from_source(rctx):
             target,
             "--lockfile_mode=off",
             "--symlink_prefix=" + nested_symlink_prefix,
-        ],
+        ] + extra_args,
         working_directory = src_workspace,
         environment = nested_environment,
         # Generous: a cold nested build fetches the maven deps over the network.
@@ -1996,6 +2004,8 @@ _rules_quarkus_repo = repository_rule(
         "platform_boms": attr.string_list(mandatory = True, doc = "Quarkus platform BOMs in G:A:V form."),
         "platform_properties": attr.string_dict(doc = "Explicit Quarkus platform property overrides."),
         "quarkifier_build_target": attr.string(doc = "Bazel target for the per-minor deploy jar (local build mode)."),
+        "quarkifier_downloader_config": attr.string(doc = "Bazel downloader_config rewrite rules for the nested quarkifier-from-source build (local build mode)."),
+        "quarkifier_remote_cache": attr.string(doc = "gRPC remote cache URL for the nested quarkifier-from-source build (local build mode)."),
         "quarkifier_sha256": attr.string(doc = "SHA-256 checksum for the quarkifier jar download (release mode). Empty disables verification."),
         "quarkifier_source_dir": attr.label(doc = "Label in the rules_quarkus source dir (local build mode)."),
         "quarkifier_url": attr.string(doc = "URL to download the quarkifier jar from (release mode)."),
@@ -2010,10 +2020,15 @@ _rules_quarkus_repo = repository_rule(
 def _quarkifier_repo_attrs(tc, minor):
     """Returns the repo attrs selecting local-build or release-download mode."""
     if tc.quarkifier_source_dir:
-        return {
+        attrs = {
             "quarkifier_source_dir": tc.quarkifier_source_dir,
             "quarkifier_build_target": "//quarkifier:quarkifier_{}_deploy.jar".format(_sanitize_version(minor)),
         }
+        if tc.quarkifier_downloader_config:
+            attrs["quarkifier_downloader_config"] = tc.quarkifier_downloader_config
+        if tc.quarkifier_remote_cache:
+            attrs["quarkifier_remote_cache"] = tc.quarkifier_remote_cache
+        return attrs
 
     release_tag = "v" + RULES_VERSION
     return {
@@ -2093,6 +2108,8 @@ _toolchain_tag = tag_class(
         "platform_properties": attr.string_dict(
             doc = "Additional or overriding Quarkus platform properties. Custom platform release-info properties are supported.",
         ),
+        "quarkifier_downloader_config": attr.string(doc = "Bazel downloader_config rewrite rules passed to the nested quarkifier-from-source build (CI only)."),
+        "quarkifier_remote_cache": attr.string(doc = "gRPC remote cache URL for the nested quarkifier-from-source build (CI only)."),
         "quarkifier_sha256": attr.string(
             doc = """\
 SHA-256 checksum of the quarkifier release jar, overriding the checksum
