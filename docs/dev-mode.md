@@ -493,6 +493,16 @@ The Dev UI serves static resources (Vaadin web components, flag-icons, etc.) fro
 
 For this to work correctly, the `@quarkus//deployment` package preserves the Maven directory structure in its symlinks (e.g., `jars/org/mvnpm/flag-icons/7.5.0/flag-icons-7.5.0.jar`). A flat `jars/filename.jar` layout would cause the version extraction to include `.jar` in the version string, producing broken URLs like `/q/_static/flag-icons/7.5.0.jar/...`.
 
+## Debugging the Dev-Mode Application
+
+Set `QUARKUS_DEBUG_PORT` to make the dev-mode application JVM listen for a JDWP debugger on that port:
+
+```sh
+QUARKUS_DEBUG_PORT=5005 bazel run //app:app_dev
+```
+
+The log shows a `Listening for transport dt_socket at address: …` line; attach a remote JVM debugger to that port. The debugger listens on `127.0.0.1` only, because JDWP is unauthenticated, so it is reachable from the local machine but not from the network. The value must be a port number between 1 and 65535; anything else fails the launch with an error naming `QUARKUS_DEBUG_PORT`. The agent is added to the child JVM only. Do not use `JAVA_TOOL_OPTIONS` for this: both the Quarkifier JVM and the child JVM inherit it and fail with `Address already in use`.
+
 ## Troubleshooting
 
 ### LinkageError or VerifyError on startup
