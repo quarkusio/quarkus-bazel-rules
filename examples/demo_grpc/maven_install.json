@@ -6,16 +6,16 @@
     "com.google.errorprone:error_prone_annotations": -1035138750,
     "com.google.guava:guava": 1943808618,
     "com.google.j2objc:j2objc-annotations": 2003271689,
-    "io.quarkus:quarkus-arc": 817994934,
-    "io.quarkus:quarkus-avro": 1261312798,
-    "io.quarkus:quarkus-grpc": -1587123702,
-    "io.quarkus:quarkus-hibernate-orm-panache": -431449790,
-    "io.quarkus:quarkus-jdbc-postgresql": 439806410,
-    "io.quarkus:quarkus-junit": 617864274,
-    "io.quarkus:quarkus-narayana-jta": 42814547,
-    "io.quarkus:quarkus-rest": -905000000,
-    "io.quarkus:quarkus-rest-jackson": -1207603642,
-    "io.quarkus:quarkus-smallrye-openapi": 261067846,
+    "io.quarkus:quarkus-arc": -175962503,
+    "io.quarkus:quarkus-avro": 650742497,
+    "io.quarkus:quarkus-grpc": -802566451,
+    "io.quarkus:quarkus-hibernate-orm-panache": 1698500613,
+    "io.quarkus:quarkus-jdbc-postgresql": 1457086093,
+    "io.quarkus:quarkus-junit": 772001557,
+    "io.quarkus:quarkus-narayana-jta": -2094972202,
+    "io.quarkus:quarkus-rest": 1883282179,
+    "io.quarkus:quarkus-rest-jackson": -1156008951,
+    "io.quarkus:quarkus-smallrye-openapi": 1488017929,
     "io.rest-assured:rest-assured": -15798287,
     "org.junit.jupiter:junit-jupiter": 1465511359,
     "org.junit.platform:junit-platform-console-standalone": 1016184859,
@@ -80,77 +80,77 @@
     "io.netty:netty-transport": -1279433743,
     "io.netty:netty-transport-native-unix-common": -665110058,
     "io.perfmark:perfmark-api": -1795841558,
-    "io.quarkus.arc:arc": 913449111,
+    "io.quarkus.arc:arc": 610017246,
     "io.quarkus.gizmo:gizmo": -1725185605,
     "io.quarkus.gizmo:gizmo2": 1016264020,
-    "io.quarkus.resteasy.reactive:resteasy-reactive": -505085123,
-    "io.quarkus.resteasy.reactive:resteasy-reactive-common": 3537728,
-    "io.quarkus.resteasy.reactive:resteasy-reactive-common-types": 962090134,
-    "io.quarkus.resteasy.reactive:resteasy-reactive-jackson": 226725270,
-    "io.quarkus.resteasy.reactive:resteasy-reactive-vertx": 1853344177,
+    "io.quarkus.resteasy.reactive:resteasy-reactive": -76125167,
+    "io.quarkus.resteasy.reactive:resteasy-reactive-common": -1491539260,
+    "io.quarkus.resteasy.reactive:resteasy-reactive-common-types": 1451749201,
+    "io.quarkus.resteasy.reactive:resteasy-reactive-jackson": -1919500394,
+    "io.quarkus.resteasy.reactive:resteasy-reactive-vertx": -2078621989,
     "io.quarkus.security:quarkus-security": 1695095909,
-    "io.quarkus.vertx.utils:quarkus-vertx-utils": -1653336865,
-    "io.quarkus:quarkus-agroal": -926414756,
-    "io.quarkus:quarkus-arc": -182209940,
-    "io.quarkus:quarkus-avro": -1606849392,
-    "io.quarkus:quarkus-bootstrap-app-model": -1982942567,
-    "io.quarkus:quarkus-bootstrap-core": -1784427940,
-    "io.quarkus:quarkus-bootstrap-gradle-resolver": -1957309542,
-    "io.quarkus:quarkus-bootstrap-json": -626257381,
-    "io.quarkus:quarkus-bootstrap-maven-resolver": 470254162,
-    "io.quarkus:quarkus-bootstrap-maven4-resolver": 1026094915,
-    "io.quarkus:quarkus-bootstrap-runner": 742472484,
-    "io.quarkus:quarkus-builder": 413246113,
-    "io.quarkus:quarkus-caffeine": -1464732261,
-    "io.quarkus:quarkus-class-change-agent": -1859012244,
-    "io.quarkus:quarkus-classloader-commons": 984729852,
-    "io.quarkus:quarkus-core": 350788554,
-    "io.quarkus:quarkus-core-deployment": 774517140,
-    "io.quarkus:quarkus-credentials": -590280501,
-    "io.quarkus:quarkus-datasource": 1657989887,
-    "io.quarkus:quarkus-datasource-common": -1695523926,
-    "io.quarkus:quarkus-development-mode-spi": -1945265214,
-    "io.quarkus:quarkus-devservices": 559092165,
+    "io.quarkus.vertx.utils:quarkus-vertx-utils": -1077946595,
+    "io.quarkus:quarkus-agroal": 186421707,
+    "io.quarkus:quarkus-arc": -164045767,
+    "io.quarkus:quarkus-avro": -327911411,
+    "io.quarkus:quarkus-bootstrap-app-model": -1222353328,
+    "io.quarkus:quarkus-bootstrap-core": 753088952,
+    "io.quarkus:quarkus-bootstrap-gradle-resolver": 1600563039,
+    "io.quarkus:quarkus-bootstrap-json": 809133429,
+    "io.quarkus:quarkus-bootstrap-maven-resolver": -1988603166,
+    "io.quarkus:quarkus-bootstrap-maven4-resolver": 1196168895,
+    "io.quarkus:quarkus-bootstrap-runner": -1016165918,
+    "io.quarkus:quarkus-builder": 450295384,
+    "io.quarkus:quarkus-caffeine": 854329827,
+    "io.quarkus:quarkus-class-change-agent": 1773647823,
+    "io.quarkus:quarkus-classloader-commons": -1277168278,
+    "io.quarkus:quarkus-core": 310970214,
+    "io.quarkus:quarkus-core-deployment": -1226530705,
+    "io.quarkus:quarkus-credentials": -2071418375,
+    "io.quarkus:quarkus-datasource": -967581699,
+    "io.quarkus:quarkus-datasource-common": -1651259459,
+    "io.quarkus:quarkus-development-mode-spi": 1491647203,
+    "io.quarkus:quarkus-devservices": 2146121676,
     "io.quarkus:quarkus-fs-util": -812246494,
-    "io.quarkus:quarkus-grpc": -91385287,
-    "io.quarkus:quarkus-grpc-api": 555853752,
-    "io.quarkus:quarkus-grpc-common": -96776065,
-    "io.quarkus:quarkus-grpc-reflection": -1574044257,
-    "io.quarkus:quarkus-grpc-stubs": -2077441899,
-    "io.quarkus:quarkus-hibernate-orm": -1667003146,
-    "io.quarkus:quarkus-hibernate-orm-panache": 1483670990,
-    "io.quarkus:quarkus-hibernate-orm-panache-common": 123668373,
-    "io.quarkus:quarkus-hibernate-validator-spi": -2057266567,
-    "io.quarkus:quarkus-ide-launcher": -794103734,
-    "io.quarkus:quarkus-jackson": 1218510568,
-    "io.quarkus:quarkus-jdbc-postgresql": -218453505,
-    "io.quarkus:quarkus-jsonp": 250509045,
-    "io.quarkus:quarkus-junit": -1005586496,
-    "io.quarkus:quarkus-junit-common": -1391904447,
-    "io.quarkus:quarkus-junit-config": -1299465394,
-    "io.quarkus:quarkus-mutiny": -1392757021,
-    "io.quarkus:quarkus-narayana-jta": 753213197,
-    "io.quarkus:quarkus-netty": 1695577004,
-    "io.quarkus:quarkus-panache-common": -2019044230,
-    "io.quarkus:quarkus-panache-hibernate-common": 121236507,
-    "io.quarkus:quarkus-rest": 951407028,
-    "io.quarkus:quarkus-rest-common": 698487447,
-    "io.quarkus:quarkus-rest-jackson": -701285865,
-    "io.quarkus:quarkus-rest-jackson-common": 444205923,
-    "io.quarkus:quarkus-security-runtime-spi": -796135683,
-    "io.quarkus:quarkus-smallrye-context-propagation": -1029557394,
-    "io.quarkus:quarkus-smallrye-openapi": -1637945613,
-    "io.quarkus:quarkus-smallrye-stork": -38079329,
-    "io.quarkus:quarkus-swagger-ui": -1337660653,
-    "io.quarkus:quarkus-test-common": -1433493431,
-    "io.quarkus:quarkus-tls-registry": 279697002,
-    "io.quarkus:quarkus-tls-registry-spi": 2077518199,
-    "io.quarkus:quarkus-transaction-annotations": -1854553389,
-    "io.quarkus:quarkus-value-registry": -663040218,
-    "io.quarkus:quarkus-vertx": -399983999,
-    "io.quarkus:quarkus-vertx-http": 609601869,
-    "io.quarkus:quarkus-vertx-latebound-mdc-provider": 1153312221,
-    "io.quarkus:quarkus-virtual-threads": -505325240,
+    "io.quarkus:quarkus-grpc": -344815261,
+    "io.quarkus:quarkus-grpc-api": 1907127592,
+    "io.quarkus:quarkus-grpc-common": -1179776335,
+    "io.quarkus:quarkus-grpc-reflection": 1443750762,
+    "io.quarkus:quarkus-grpc-stubs": -1106145627,
+    "io.quarkus:quarkus-hibernate-orm": 884218157,
+    "io.quarkus:quarkus-hibernate-orm-panache": -389827269,
+    "io.quarkus:quarkus-hibernate-orm-panache-common": -606032485,
+    "io.quarkus:quarkus-hibernate-validator-spi": 189306264,
+    "io.quarkus:quarkus-ide-launcher": -102774820,
+    "io.quarkus:quarkus-jackson": -1666424270,
+    "io.quarkus:quarkus-jdbc-postgresql": 573847865,
+    "io.quarkus:quarkus-jsonp": -524113144,
+    "io.quarkus:quarkus-junit": -689047300,
+    "io.quarkus:quarkus-junit-common": -1126411496,
+    "io.quarkus:quarkus-junit-config": 38538868,
+    "io.quarkus:quarkus-mutiny": 1850705050,
+    "io.quarkus:quarkus-narayana-jta": -1274291605,
+    "io.quarkus:quarkus-netty": -597983867,
+    "io.quarkus:quarkus-panache-common": 2026471799,
+    "io.quarkus:quarkus-panache-hibernate-common": 94232668,
+    "io.quarkus:quarkus-rest": -1057485257,
+    "io.quarkus:quarkus-rest-common": -2063926934,
+    "io.quarkus:quarkus-rest-jackson": -863859620,
+    "io.quarkus:quarkus-rest-jackson-common": 1727826496,
+    "io.quarkus:quarkus-security-runtime-spi": 619055374,
+    "io.quarkus:quarkus-smallrye-context-propagation": -1727030686,
+    "io.quarkus:quarkus-smallrye-openapi": -298042627,
+    "io.quarkus:quarkus-smallrye-stork": -597831794,
+    "io.quarkus:quarkus-swagger-ui": 318849752,
+    "io.quarkus:quarkus-test-common": 1477580551,
+    "io.quarkus:quarkus-tls-registry": -1618410079,
+    "io.quarkus:quarkus-tls-registry-spi": 1155149090,
+    "io.quarkus:quarkus-transaction-annotations": -1761429659,
+    "io.quarkus:quarkus-value-registry": -1688072967,
+    "io.quarkus:quarkus-vertx": 421235578,
+    "io.quarkus:quarkus-vertx-http": -1308801314,
+    "io.quarkus:quarkus-vertx-latebound-mdc-provider": -946816041,
+    "io.quarkus:quarkus-virtual-threads": -465709292,
     "io.rest-assured:json-path": -1291961281,
     "io.rest-assured:rest-assured": -1869058313,
     "io.rest-assured:rest-assured-common": -263532531,
@@ -679,9 +679,9 @@
     },
     "io.quarkus.arc:arc": {
       "shasums": {
-        "jar": "5a6a04bcdf1a772dd3cf1636c5b8ac8982c054df4134267d2d68f487caa80b46"
+        "jar": "e7b0efadf61526295f6ec0b1843f0631e96da56acc4989fef1dff5214bf36b68"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.gizmo:gizmo": {
       "shasums": {
@@ -697,33 +697,33 @@
     },
     "io.quarkus.resteasy.reactive:resteasy-reactive": {
       "shasums": {
-        "jar": "739a98d266cacfb961e7a5ff5a4059dccb09391d56b09b559aec5d672925b87a"
+        "jar": "50c0716bad5e8c6b667cd5b2def21ca0ce8b1e4d1704ae3e71846c4ebffd619f"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.resteasy.reactive:resteasy-reactive-common": {
       "shasums": {
-        "jar": "41a3b7cc7b55e9ab89d9c3acbaca825dc46086056e3142845ab83328f62cf5c4"
+        "jar": "7a8da9e87c4106016a7843c431724d131554c062765b8c1d7869bce7fe0fe17f"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.resteasy.reactive:resteasy-reactive-common-types": {
       "shasums": {
-        "jar": "45a673fa535327f28994765b6441a2b980866a5c242f2ec40240efeb4e616b84"
+        "jar": "9940826cfa16cd60d370f3bdecd3d505c4f4b44e3fe9137b4b4b04f244e6d988"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.resteasy.reactive:resteasy-reactive-jackson": {
       "shasums": {
-        "jar": "ec7cd44b89854200e8441f5c1d7dc122fd422dd14196eb3a8960c0dda8b9ab67"
+        "jar": "ca9c98e356dec303419245d1edfad3a650b61e6de873727ef0ed967dddb36b39"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.resteasy.reactive:resteasy-reactive-vertx": {
       "shasums": {
-        "jar": "37da60964a1f9650a0a0ce04c3bb6d0c16104978de5fc40c89c9f49fcaf3ef15"
+        "jar": "51311e6a2178b58b7d347b28cdcb496fdc20ea295e8b4ffdfa9a2d73b33347ea"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus.security:quarkus-security": {
       "shasums": {
@@ -733,135 +733,135 @@
     },
     "io.quarkus.vertx.utils:quarkus-vertx-utils": {
       "shasums": {
-        "jar": "80cb618e9f1b768813506b91fe08f39fb3819d81532c127fb8672c07a4e15292"
+        "jar": "54217b5895cc3a269a5b21586e236801fa022b178d90bbb2c56ed130a152e250"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-agroal": {
       "shasums": {
-        "jar": "60afd5f7c3e4982dadaf779427da70f93bf520cc1082606e1e3107f5ac877038"
+        "jar": "8b827a0abcba0effdf1540cb3a09e7cee135df56476b8f05bca3d75e2dc7bb20"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-arc": {
       "shasums": {
-        "jar": "8a2770d60f1765a9cfdce98814f124cdd6a99bd6539e3e570f95aada4a3ffdcc"
+        "jar": "47b4deb3053451f3c335c9735738f9a58000eb527c07649e0ea1ad90d25573a8"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-avro": {
       "shasums": {
-        "jar": "5f259203ac0c09127dcfd3a871d4a7be5013378069b4226de12f323a396161e9"
+        "jar": "be15e6eabcf0dfab5e92c44b08020baee8a1fc1166263999a6f72bab8604174f"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-app-model": {
       "shasums": {
-        "jar": "283f1ebb5cded4640e83f35be77eb074437c2504f2bbf8edd9fffb70250fe464"
+        "jar": "c457139b0fd2cd49318cd85521ef11bcb2e761af22e7036d4698b7a2298733f2"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-core": {
       "shasums": {
-        "jar": "be3007981d249b762c027533a136e085e9749e0b5b037305cfc368759b784564"
+        "jar": "94a21faf0da765c9f698bdb443972171e7d98367c74507212f25984913d2484c"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-gradle-resolver": {
       "shasums": {
-        "jar": "afa5cabf928895f3ea0c4f8cce5837fe5b6b5847fcff3f8d016e21f6247e04a4"
+        "jar": "ae5416da4df531b93f24a7e69aa138865169c3b2913341b0b84ebff76c32f790"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-json": {
       "shasums": {
-        "jar": "fb17adee54726ffb2d49de5be9af9c7edeb928ef7dad1cf3a348c54e12180528"
+        "jar": "89c6429456d6bdefa387ef1edd842d83cb57af2f16cdd093854a1c3f8af2e319"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-maven-resolver": {
       "shasums": {
-        "jar": "e4751f41992c859e57149763971d3056d40ac0d28fcef4bfd5020c42b553223e"
+        "jar": "0cf763bbb7dfe416dff01fcb62bef8b4410e3e632ebef930ff01a36e857932a6"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-maven4-resolver": {
       "shasums": {
-        "jar": "51adee7b5fe64424467577cc5c93620660231e9c7583eee3faa370e4c7e6d203"
+        "jar": "631fb5ae50a8ff6f60025bd98cfee9280d721fffbd8ad64cb6fbebe50c7e7547"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-bootstrap-runner": {
       "shasums": {
-        "jar": "4bf9aeae0da49e9df37dea48717977cd56833295e08b30d89ee9c3b2ea448ac3"
+        "jar": "9d11233a54f9a3a6821403217e052a82f0319152158b9053cfe75caa34984279"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-builder": {
       "shasums": {
-        "jar": "0535c5620a8a204db3b39937fc15e9c3dfcde7f63a4f66363fc992e4cc49258d"
+        "jar": "de2615118b50e9ab6a3ffd6837a3332c1f85f8d5dec3446d189b7b66922d05e7"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-caffeine": {
       "shasums": {
-        "jar": "718122237b9087ef3dd5561197e26f0a165688b518826332edb8111ae3ef2989"
+        "jar": "f60efb92e30bb29e7f438cba82cbe74a18e36b17e3062bb1dc6c1f6d9558f81c"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-class-change-agent": {
       "shasums": {
-        "jar": "9e8c6dbcaa8c2481a6c4ee4f29db29f6937a30abc1bc3c1a52dc5bf1808af9a4"
+        "jar": "b17c30c440fea4ece1f99f7df7db3d1a101427db9272f5fbe8829be5c6a96791"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-classloader-commons": {
       "shasums": {
-        "jar": "9edd9c503ea29dc204f2b77e608a553132fbb59a20f6b5d44d359321811d8fd2"
+        "jar": "a006556d039bf7ac6fb8d78d085f51e57ea42a49ee6d745ee8a6336b70c1886f"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-core": {
       "shasums": {
-        "jar": "afbb103956da40c0606ea334a2119772e7acadde5151b6fab165cc4e0066bbf8"
+        "jar": "535dfb908151f3aa9b196ca455825e6bca18b66c4e60cc2bb10b12e37cf96a63"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-core-deployment": {
       "shasums": {
-        "jar": "7b6b563e06eb047a301fef908c1f077694e35bd7f7b620c92f9312b67b6f5c89"
+        "jar": "681d10e5fbf7a0e9ab702da5d8f2b39d133cd26094c8f77419cfc760bf0adb38"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-credentials": {
       "shasums": {
-        "jar": "8d9671682214d7ec4d7afd754e1e3f73f42fd540e207900857f33fc3b543dc18"
+        "jar": "765266963351225ece59e1cc9e0e3224b34a10729a7acb5e79db071a7fe518d3"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-datasource": {
       "shasums": {
-        "jar": "f2f211534d146ea5c349cfda20d9e046401a5d0506c59883b28b77ab9f74cc76"
+        "jar": "f8d5cac30648d1ddb641c87e2c86099b4fb987326e96e4756c773f17584987f2"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-datasource-common": {
       "shasums": {
-        "jar": "6c5afa9b66e9bdbd9e2f88906fdf536f3b85e47aa18c0a747923659e639a8209"
+        "jar": "4ff293da06f2ace9abf528175d04bd7faf963b7a5bc5f9762a9d9347854ea4be"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-development-mode-spi": {
       "shasums": {
-        "jar": "80f44f3b4c0541a998748e38ebb77ed079203e4d3346d1623b2b518f5b8963da"
+        "jar": "97bc6e4275233aa6ee94acbaff4e94f0b69508cf8d3fb6eb299098cb098b1946"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-devservices": {
       "shasums": {
-        "jar": "f9a7b90baf9b8c21899172531a1a9f125d1725dbba19ddc4fce5fa16b434f663"
+        "jar": "52d40b732a1ae86018c83c8b0d32ef309fc5ec89ac171faf99216e10a869e6a1"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-fs-util": {
       "shasums": {
@@ -871,237 +871,237 @@
     },
     "io.quarkus:quarkus-grpc": {
       "shasums": {
-        "jar": "3f837536248b2fb8aad70cdcb1d545cb9db6847067df155e411919c9e7a5cce5"
+        "jar": "414971ebfa87c8652ba2e2679b05eaefa2eb56c7dd99fa09879af0151c038868"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-grpc-api": {
       "shasums": {
-        "jar": "6f6827c069a7d6ccc752e39372a00fc1e7d5addb8f7c57a396ad793c1728edd7"
+        "jar": "7c3f9e0e2fb44a448de11df8c2d032a950739e939d53843ee19d521ce96590ba"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-grpc-common": {
       "shasums": {
-        "jar": "f097867ed89a1252a91bc0282c28c6bc2bd28e1cdb1a456333ba907060870fb2"
+        "jar": "768eb351e9d8c9d3086fc33b9f257d3ac3388fbcb0cdd51d6507b0ac58d6837c"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-grpc-reflection": {
       "shasums": {
-        "jar": "bb645dc893f0aec9b9ab4e52a518b10b78ec711c0463e556a55b36f73187322b"
+        "jar": "c0c163ba440d7c39952dd90bfb518d85932d17bfaeee6811c1dd1719939a3369"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-grpc-stubs": {
       "shasums": {
-        "jar": "65285fe9c54755690becac9ea9a92e340917b8cd2f9aba106e4a319d6e1e5839"
+        "jar": "769338b435ac88ebfb8546b1d48d00860381e6e71aae6316237558dcc50297af"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-hibernate-orm": {
       "shasums": {
-        "jar": "2132c7229be059e54fb99d8836cdf034fa734e6983a1ccd618fb0f10d5660062"
+        "jar": "df31090ec653ae1f00bcc7f3bce51c83e15fcff14aa5a2c52876636ab01031f5"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-hibernate-orm-panache": {
       "shasums": {
-        "jar": "721323e1a70a4ed8ed499d4a8d8d49665dee3b318b2bc629c0dfe95cc3884641"
+        "jar": "bdc4b64e46c09e0b18313b9235501167cd8770a3b788affb27b422c61cd700ec"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-hibernate-orm-panache-common": {
       "shasums": {
-        "jar": "e2d8e4f70588f7044e1e593161f292ef3fb7f2ebb336974a2fb5bdd1608d3ea8"
+        "jar": "a63a1f40a13b566ae95cb9c9f35c9bd436b943001c35c84a45c7ba34d47200c5"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-hibernate-validator-spi": {
       "shasums": {
-        "jar": "eddb6bd3ec6f06ae4fde92a75593da979f9d928885bbe976a30f269ee463ad97"
+        "jar": "02d911d4f7b71f117e4c091d5f3f0ece68b03e84674c5d0cba429ad66ce30848"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-ide-launcher": {
       "shasums": {
-        "jar": "7ecf05450e0b683883f75def03d50abfe469548d08c1bd21afcad82a81c65010"
+        "jar": "ebb7366f799497dd4e967aefba22bbc08832eced0c50fab19f6675d148365864"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-jackson": {
       "shasums": {
-        "jar": "8668839cdb20abe56296714eeb31f23f8eb29ca8091ac44d129e34a332fd4fb9"
+        "jar": "abfc56a67f11e169ed242b6292eab278f96319577550d78908f92344b195c4bb"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-jdbc-postgresql": {
       "shasums": {
-        "jar": "cd4f37a1cf7f6d10e6d994d8067515febe64d58eda8f84fd7ea0ea269533990b"
+        "jar": "400a251414dd50c79b7374829611b61578db653b8492da6ab7afaade615c16be"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-jsonp": {
       "shasums": {
-        "jar": "1415b40bf4d46974e7aa80e91217146b854fa52ac84b8da3339ddd3dd079f6e8"
+        "jar": "852b729adae9657f4b1ae62a55aae915b3d3fe201cd524cb7fc5552c018add23"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-junit": {
       "shasums": {
-        "jar": "a6489505e5b36d687b9a0d25d3d4da1b6199622f17c0815f3555c4a936d5eb06"
+        "jar": "9eff16498e8f8f5a0f08178a3743d17562eacf3369f2e2a3ad978ceb3aa36124"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-junit-common": {
       "shasums": {
-        "jar": "45a8be86b278754e42009393f0d25e4874011da545f0e9fa9f009584cd9411d3"
+        "jar": "7f92dc64c3c53506acef3b5b5a08f9c6df5fbbe34fb5c98d34568ab99c00c685"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-junit-config": {
       "shasums": {
-        "jar": "9e350bf7c5c1676c7c09476e073416fdaae53223adb0b384d678d299b27808b9"
+        "jar": "e8c9f24aa7fac6748948ba79060a2640bf4b5771975ece5d4227802ab919c23a"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-mutiny": {
       "shasums": {
-        "jar": "fb3f14716d2c715425a799360620c12a379126796d5537f1809a44a94aaa3742"
+        "jar": "13142838b13ab305d008530987e7a6b9bcdeea3b540f2a78a12557e529df8117"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-narayana-jta": {
       "shasums": {
-        "jar": "a480fb2fbae84e67de770c73d305f8b12f8713c0241872673cfe3a904bcd656b"
+        "jar": "73bf1de00f16111ba87aad4753a31c13b916feca1197616436505109b002a5c1"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-netty": {
       "shasums": {
-        "jar": "bfafe846011fb7cc2c849082bc810023679819597e7e59945bf7f6f8af83d277"
+        "jar": "232be543cf5d63f8614306098ada9eced061776d992296720a5d4bf72fb95b62"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-panache-common": {
       "shasums": {
-        "jar": "1701d81b050e629d7c15025090944008b4c52c3b82e119f5fd5e0e002ac9494f"
+        "jar": "a125f14259ebe4bb096181b7b964087bff4d08e489aeb3ba6fb2c1c8bf211532"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-panache-hibernate-common": {
       "shasums": {
-        "jar": "68e12c4cc5cb7e4cc465eb1f8761ac46a12a90c070fb3bebb7bcfe4cb1775fd9"
+        "jar": "b28446dba4cd7daf08697de1765bee5e1d2741541373f108a0fd0cacbfc5bce8"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-rest": {
       "shasums": {
-        "jar": "79f9c65a7c1bb9f74fe5dbfd454c18884b3125b35c018f399efad8fdc5235f7b"
+        "jar": "d1a8f785b229a49754075cf23d0c635777c2baf7cc6f8a527c815fe758ffb696"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-rest-common": {
       "shasums": {
-        "jar": "94ddc4f7606378790c45213101fceb6a434afd282d1b36f39d550aa0914d4846"
+        "jar": "f5196c5ada6f751d566de2298d376132faf292b41b8eb9b312f6508dd7af9da2"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-rest-jackson": {
       "shasums": {
-        "jar": "2a9e65bf30df9b84fb9aa48d43a5310a9e876417954958e79e7e4a3406a38726"
+        "jar": "761f82997aa8bb7866082b2564d8c71f26fbeb0846cd6df171ae90131a0245dd"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-rest-jackson-common": {
       "shasums": {
-        "jar": "52376382dc7d1e96431f5aaad79e72974b621fa5f0cabce6ce066f67cf683d68"
+        "jar": "267a9d5886c48bcc2eb525feb984f79f5c03e9af4849c8559cfbd1bfde4df2e5"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-security-runtime-spi": {
       "shasums": {
-        "jar": "2ed65777ea3cbe72ecc65bd0ad62fe9c2ef9300218f75ec7b92bf2d64e311fc6"
+        "jar": "28288bde006b4c822a415d7a8a69645a6271680344dd555b3d82972da8581b01"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-smallrye-context-propagation": {
       "shasums": {
-        "jar": "b8278c6d3943319bb15380d37130fc213bf61bfeaa06f2498f09b861c1f50f16"
+        "jar": "a394bed979b592424f3ce5d0a6bea891f53f9d3c796da3f8b73fd26d241d5459"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-smallrye-openapi": {
       "shasums": {
-        "jar": "f21154c2729c856724fcbdf09a5566bd65e4178afbc738acb3ad1ec6d5a1564c"
+        "jar": "1d29d7655b6a2145c72944b7b5d88d34868cedcf359f586f3c24901773baec24"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-smallrye-stork": {
       "shasums": {
-        "jar": "2ab04db10ecc0e44144d5897429f2fef03cdcfa4c59db3a86835e5749401625f"
+        "jar": "1d7f6e5c51750978bc9af7da4a585d1b30a21b0987ec65a3a72aaa104934c175"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-swagger-ui": {
       "shasums": {
-        "jar": "14c13ea9aaebda841051ce8af1d266ca636ecb581429e5866722980eb747120d"
+        "jar": "a806cc16d0629a7bdefe3f6bec6fe35bead59fc48db14c2217f757e13c714854"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-test-common": {
       "shasums": {
-        "jar": "e0f85eec884ebd0864434bb73970a6db0e7025c0a1eb537a78b0c636324ab1cf"
+        "jar": "5720eb1c9b36aa705867ac6d92d2399751bbae81784d3a612b7a18ee31afa8d1"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-tls-registry": {
       "shasums": {
-        "jar": "301cf891398c8a7af4fff339045f80c651ceeb619c6571daa5ceee5aade0c818"
+        "jar": "bacfc92572b25fdff4101e8ccc49c8af23bcf805dc1c9d435da3951d32832b78"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-tls-registry-spi": {
       "shasums": {
-        "jar": "77cd13452a0c5802598fe53e1f109eb9f3cca969358278f662f0affa3dfec780"
+        "jar": "2a1304ebc357cfb8795469a785be35632164fb990c2d36cb9eb366fe3402fed7"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-transaction-annotations": {
       "shasums": {
-        "jar": "5d766c833211ebf9eb388949ab1380ebb177e4d15ddb8d101e683ea274e80794"
+        "jar": "88388a59ce5d0ed18c3d29e5e46d7cbbdf550e39657fe2380ca3678f9038a874"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-value-registry": {
       "shasums": {
-        "jar": "a6db88b1ed5efedc52667fd50eafe3e9d2cb64b642a454dedba291fe6b3be431"
+        "jar": "59e51786470895330130ce86572c16ba43157c44363d15dc11ec113703a558dd"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-vertx": {
       "shasums": {
-        "jar": "556a3d581a4613d0fe9d0b6c6792446e7977683f951d55c7e4fc6c0e733cd99d"
+        "jar": "32f46fd79606dc0a1797a8718dd0dc510efb801aff1d2835ada18f7059b14bc9"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-vertx-http": {
       "shasums": {
-        "jar": "54ab66bcfd3cd1b268658a34065093cb79c0d59add7e9bc4a91b65862362bfac"
+        "jar": "086d9a45a312c3b9cce462b24c2273c2446d124f69e9672fd7c8b6922a294b31"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-vertx-latebound-mdc-provider": {
       "shasums": {
-        "jar": "46343ced1e25a1bd6433cb7c40818e362a7e8a78e7965344b571f0a401eb6c57"
+        "jar": "cf2883d46ab33ab0597916c8ca80cd2ffc5eb0d1c3d4d8ad9144291b1e623752"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.quarkus:quarkus-virtual-threads": {
       "shasums": {
-        "jar": "9a1df83f8367c5775dd754c63a4c424f21d24c06d035d5c4e8e2325d33a430d3"
+        "jar": "d6113589d3bf6672a4a0d347198e25fa929d906c0d6f340750960d3873b7b6e5"
       },
-      "version": "3.40.2"
+      "version": "3.40.2.1"
     },
     "io.rest-assured:json-path": {
       "shasums": {

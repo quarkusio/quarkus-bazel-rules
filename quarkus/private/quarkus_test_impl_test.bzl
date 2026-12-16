@@ -146,12 +146,12 @@ def _integration_version_test_impl(ctx):
     asserts.equals(
         env,
         "",
-        integration_version_error_for_test("integration_test", "3.33.5", "//:app", "3.33.5"),
+        integration_version_error_for_test("integration_test", "3.33.5.1", "//:app", "3.33.5.1"),
     )
     asserts.equals(
         env,
-        "quarkus_integration_test rule 'integration_test' uses Quarkus 3.33.5, but app '//:app' was built with Quarkus 3.40.2",
-        integration_version_error_for_test("integration_test", "3.33.5", "//:app", "3.40.2"),
+        "quarkus_integration_test rule 'integration_test' uses Quarkus 3.33.5.1, but app '//:app' was built with Quarkus 3.40.2.1",
+        integration_version_error_for_test("integration_test", "3.33.5.1", "//:app", "3.40.2.1"),
     )
     return unittest.end(env)
 
