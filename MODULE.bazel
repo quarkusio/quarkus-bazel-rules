@@ -9,7 +9,7 @@ bazel_dep(name = "bazel_skylib", version = "1.4.1")
 bazel_dep(name = "package_metadata", version = "0.0.5")
 bazel_dep(name = "platforms", version = "0.0.5")
 bazel_dep(name = "rules_cc", version = "0.2.19")
-bazel_dep(name = "rules_graalvm", version = "0.11.1")
+bazel_dep(name = "rules_graalvm", version = "0.12.0")
 
 bazel_dep(name = "gazelle", version = "0.50.0", dev_dependency = True, repo_name = "bazel_gazelle")
 bazel_dep(name = "bazel_skylib_gazelle_plugin", version = "1.9.0", dev_dependency = True)
@@ -67,9 +67,9 @@ maven.install(
     name = "maven_4_0",
     artifacts = [
         # Quarkifier deps (Quarkus 4.0)
-        "io.quarkus:quarkus-core:4.0.1",
-        "io.quarkus:quarkus-core-deployment:4.0.1",
-        "io.quarkus.arc:arc:4.0.1",
+        "io.quarkus:quarkus-core:4.0.2.1",
+        "io.quarkus:quarkus-core-deployment:4.0.2.1",
+        "io.quarkus.arc:arc:4.0.2.1",
         # CLI framework
         "info.picocli:picocli:4.7.7",
         # Test framework

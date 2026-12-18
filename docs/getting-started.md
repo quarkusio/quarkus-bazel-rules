@@ -40,7 +40,7 @@ maven.install(
     ],
     # The platform BOM a Maven project imports supplies the Quarkus versions,
     # so transitive runtime versions match what Maven would select.
-    boms = ["io.quarkus.platform:quarkus-bom:4.0.1"],
+    boms = ["io.quarkus.platform:quarkus-bom:4.0.2.1"],
     excluded_artifacts = [
         "jakarta.enterprise:jakarta.enterprise.cdi-api",
         "jakarta.enterprise:jakarta.enterprise.lang-model",
@@ -55,7 +55,7 @@ Deployment and conditional artifacts are resolved with the toolchain's
 `platform_boms` (the platform BOM by default), mirroring Maven's dependency
 management.
 
-> **Supported versions**: You must use exactly `4.0.1`. Quarkus 3.x applications use rules_quarkus 1.0.x (`3.33.4.2` or `3.40.1.2`).
+> **Supported versions**: You must use exactly `4.0.2.1`. Quarkus 3.x applications use rules_quarkus 1.0.x (`3.33.4.2` or `3.40.1.2`).
 >
 > **Known limitation**: a single Bazel workspace can configure only one `quarkus.toolchain()` today, so you cannot build different Quarkus minor versions side by side in the same workspace.
 
@@ -74,7 +74,7 @@ quarkus = use_extension(
     "quarkus",
 )
 quarkus.toolchain(
-    quarkus_version = "4.0.1",
+    quarkus_version = "4.0.2.1",
     lock_file = "//:maven_install.json",
 )
 use_repo(quarkus, "quarkus")
@@ -95,7 +95,7 @@ different `MODULE.bazel` configurations.
 
 | Attribute | Default | Description |
 |---|---|---|
-| `quarkus_version` | (required) | Quarkus version: `"4.0.1"` |
+| `quarkus_version` | (required) | Quarkus version: `"4.0.2.1"` |
 | `lock_file` | `None` | Path to `maven_install.json` for extension auto-discovery |
 | `extension_group_prefixes` | `["io.quarkus", "io.quarkiverse."]` | Deprecated compatibility option; descriptor discovery no longer filters by groupId |
 | `quarkifier_source_dir` | `None` | Label in the rules_quarkus source dir for local dev builds |
@@ -496,7 +496,7 @@ maven.install(
         "org.junit.platform:junit-platform-launcher:6.1.3",
     ],
     # Mirror pom.xml so Maven and Bazel select the same platform versions.
-    boms = ["io.quarkus.platform:quarkus-bom:4.0.1"],
+    boms = ["io.quarkus.platform:quarkus-bom:4.0.2.1"],
     excluded_artifacts = [
         "jakarta.enterprise:jakarta.enterprise.cdi-api",
         "jakarta.enterprise:jakarta.enterprise.lang-model",
@@ -508,7 +508,7 @@ use_repo(maven, "maven")
 quarkus = use_extension("@rules_quarkus//quarkus:extensions.bzl", "quarkus")
 quarkus.toolchain(
     lock_file = "//:maven_install.json",
-    quarkus_version = "4.0.1",
+    quarkus_version = "4.0.2.1",
 )
 use_repo(quarkus, "quarkus")
 ```

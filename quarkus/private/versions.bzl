@@ -4,7 +4,7 @@
 # The quarkifier is compiled against each minor version's APIs independently.
 # Users MUST use one of these exact versions.
 SUPPORTED_VERSIONS = {
-    "4.0": "4.0.1",
+    "4.0": "4.0.2.1",
 }
 
 # Maven coordinates (groupId:artifactId) excluded from every Coursier fetch the

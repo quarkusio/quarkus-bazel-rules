@@ -1,6 +1,6 @@
 # Migrating from 1.0 to 2.0
 
-Version 2.0 moves rules_quarkus to Quarkus 4. It supports Quarkus `4.0.1` and
+Version 2.0 moves rules_quarkus to Quarkus 4. It supports Quarkus `4.0.2.1` and
 requires Java 21; Quarkus 3.x is no longer supported on this line.
 
 The rules, macros, and module names are unchanged. Apart from the Quarkus and
@@ -22,7 +22,7 @@ Quarkus 3 application to a release that does not support it.
 
 | | 1.0.x | 2.0 |
 |---|---|---|
-| Quarkus | `3.33.4.2`, `3.40.1.2` | `4.0.1` |
+| Quarkus | `3.33.4.2`, `3.40.1.2` | `4.0.2.1` |
 | Java | 17+ | 21+ |
 | `compatibility_level` | 0 | 2 |
 | GraalVM (native) | 25+ | 25+ |
@@ -43,7 +43,7 @@ The module extension runs Coursier and the quarkifier during repository fetch,
 before toolchain resolution. It uses `JAVA_HOME`, then `java` on `PATH`, when
 they are Java 21 or newer, and otherwise falls back to a hermetic remote JDK 21.
 
-## 2. Move to Quarkus 4.0.1
+## 2. Move to Quarkus 4.0.2.1
 
 Update `MODULE.bazel`:
 
@@ -52,13 +52,13 @@ bazel_dep(name = "rules_quarkus", version = "2.0.0")
 
 quarkus = use_extension("@rules_quarkus//quarkus:extensions.bzl", "quarkus")
 quarkus.toolchain(
-    quarkus_version = "4.0.1",
+    quarkus_version = "4.0.2.1",
     lock_file = "//:maven_install.json",
 )
 use_repo(quarkus, "quarkus")
 ```
 
-Use `4.0.1` everywhere the workspace names a Quarkus version: the platform BOM
+Use `4.0.2.1` everywhere the workspace names a Quarkus version: the platform BOM
 in `maven.install(boms = [...])` and any Quarkus artifact pinned with an
 explicit version.
 
@@ -84,7 +84,7 @@ maven.install(
         "io.quarkus:quarkus-rest",
         "io.quarkus:quarkus-arc",
     ],
-    boms = ["io.quarkus.platform:quarkus-bom:4.0.1"],
+    boms = ["io.quarkus.platform:quarkus-bom:4.0.2.1"],
     excluded_artifacts = [
         "jakarta.enterprise:jakarta.enterprise.cdi-api",
         "jakarta.enterprise:jakarta.enterprise.lang-model",
@@ -127,14 +127,14 @@ bazel build //...
   a BUILD file still uses the CDI 4 target. Use `@maven//:jakarta_cdi_jakarta_cdi_api`
   (step 3).
 - **`Unsupported Quarkus minor version '3.40'`**: the workspace still names a
-  Quarkus 3 version. Move to `4.0.1`, or stay on rules_quarkus 1.0.x.
+  Quarkus 3 version. Move to `4.0.2.1`, or stay on rules_quarkus 1.0.x.
 - **`rules_quarkus needs Java 21 or newer to run the quarkifier`**: `JAVA_HOME`
   or `java` on `PATH` is older than 21 and no hermetic fallback exists for the
   host platform. Point `JAVA_HOME` at a Java 21+ JDK.
 - **`UnsupportedClassVersionError ... class file version 65.0`**: a build or
   test action runs on Java 17. Apply the `.bazelrc` flags from step 1.
-- **`NoSuchMethodError: ... registerBuildTimeIndyIncludeList` or
-  `Class initialization of io.netty.handler.codec.compression.BrotliOptions failed`**
-  in a `native = True` build: host native compilation has no working GraalVM
-  distribution with Quarkus 4.0.1 yet. Use `native_container_build = True`, and
-  see [Native Image: known issue](../native-image.md#known-issue-host-builds-fail-with-quarkus-401).
+- **`NoSuchMethodError: ... registerBuildTimeIndyIncludeList`** in a
+  `native = True` build: the registered GraalVM lacks an API Quarkus 4 needs.
+  Use a distribution listed in
+  [Native Image: GraalVM version compatibility](../native-image.md#graalvm-version-compatibility),
+  or `native_container_build = True`.

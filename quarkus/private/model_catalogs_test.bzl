@@ -301,7 +301,7 @@ def _coursier_exclusions_test_impl(ctx):
             "jakarta.enterprise:jakarta.enterprise.cdi-api",
             "jakarta.enterprise:jakarta.enterprise.lang-model",
         ],
-        coursier_exclusions_for_test("4.0.1"),
+        coursier_exclusions_for_test("4.0.2.1"),
     )
 
     # Minors without an entry get no exclusions.
