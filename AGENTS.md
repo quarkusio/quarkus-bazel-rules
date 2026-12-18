@@ -10,7 +10,7 @@ applications. The Starlark rules invoke the Quarkus build API through the Java
 `Quarkifier`; they do not wrap Maven or Gradle.
 
 - Supported Quarkus versions are exactly those in `SUPPORTED_VERSIONS`
-  (`quarkus/private/versions.bzl`), currently `4.0.1`. The version matrix
+  (`quarkus/private/versions.bzl`), currently `4.0.2.1`. The version matrix
   machinery (one quarkifier and Maven repository per minor) stays in place even
   with a single entry.
 - `main` is rules_quarkus 2.x (Quarkus 4). The `1.0` branch maintains 1.0.x for

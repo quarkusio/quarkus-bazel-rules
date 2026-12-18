@@ -97,7 +97,7 @@ And `quarkifier_source_dir` to resolve the local deploy jar:
 
 ```starlark
 quarkus.toolchain(
-    quarkus_version = "4.0.1",
+    quarkus_version = "4.0.2.1",
     lock_file = "//:maven_install.json",
     quarkifier_source_dir = "@rules_quarkus//:MODULE.bazel",
 )
@@ -152,7 +152,7 @@ Defined in `quarkus/private/versions.bzl`:
 ```starlark
 # Dict mapping minor version → supported patch version
 SUPPORTED_VERSIONS = {
-    "4.0": "4.0.1",
+    "4.0": "4.0.2.1",
 }
 # Dict mapping minor version → Coursier exclusions for upstream POM defects
 COURSIER_EXCLUSIONS = {

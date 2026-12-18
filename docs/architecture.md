@@ -3,7 +3,7 @@
 `rules_quarkus` provides Bazel-native rules for building and running Quarkus JVM applications. Instead of wrapping Maven/Gradle plugins, it invokes the Quarkus internal build API (`io.quarkus.deployment`) directly through a custom Java tool called the **Quarkifier**. This gives Bazel full control over caching, sandboxing, and dependency tracking.
 
 - **Module**: `rules_quarkus`
-- **Quarkus versions**: 4.0.1 (Quarkus 3.33/3.40 LTS are supported by rules_quarkus 1.0.x on the `1.0` branch)
+- **Quarkus versions**: 4.0.2.1 (Quarkus 3.33/3.40 LTS are supported by rules_quarkus 1.0.x on the `1.0` branch)
 - **Version scope**: one configured Quarkus version per Bazel workspace
 - **Java**: 21+
 - **Bazel**: 7+, 8+, or 9+ (bzlmod only, WORKSPACE not supported)
