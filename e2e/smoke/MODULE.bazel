@@ -18,8 +18,7 @@ bazel_dep(name = "rules_go", version = "0.61.0", repo_name = "rules_go")
 bazel_dep(name = "rules_java", version = "8.12.0")
 bazel_dep(name = "rules_jvm_external", version = "7.0")
 
-# GraalVM native-image toolchain — only needed by the manual-tagged
-# //big:native_e2big_test.
+# GraalVM native-image toolchain, used by //big:native_e2big_test.
 bazel_dep(name = "rules_graalvm", version = "0.12.0")
 
 gvm = use_extension("@rules_graalvm//:extensions.bzl", "graalvm")
@@ -33,9 +32,7 @@ use_repo(gvm, "graalvm")
 
 # Register only the GraalVM SDK toolchain (@rules_graalvm//graalvm/toolchain
 # type, consumed by quarkus_native_app_rule). Deliberately NOT registering
-# @graalvm//:jvm: that would put GraalVM in the Java toolchain candidate set
-# and force the ~300 MB download for every smoke build instead of only when
-# //big:app_native is requested.
+# @graalvm//:jvm: that would put GraalVM in the Java toolchain candidate set.
 register_toolchains("@graalvm//:sdk")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
