@@ -46,7 +46,12 @@ sed \\
   -e 's| {runner_name} -jar | -jar |' \\
   -e 's|--enable-monitoring=[^ ]*||g' \\
   native-image.args > "$REWRITTEN_ARGS"
-exec "$NATIVE_IMAGE" "@$REWRITTEN_ARGS" -H:CCompilerPath="$CC_PATH" -o "$OUTPUT"
+# The C compiler finds its linker and assembler through PATH, but Bazel starts
+# this action without one (bash's fallback PATH is not exported). Expose the
+# compiler's directory, followed by any PATH the C toolchain declares, only to
+# native-image so the commands above keep the shell's own lookup.
+PATH="$(dirname "$CC_PATH")${{CC_TOOLCHAIN_PATH:+:$CC_TOOLCHAIN_PATH}}" \\
+  exec "$NATIVE_IMAGE" "@$REWRITTEN_ARGS" -H:CCompilerPath="$CC_PATH" -o "$OUTPUT"
 """
 
 def _run_native_image(ctx, output_dir, binary):
@@ -67,6 +72,18 @@ def _run_native_image(ctx, output_dir, binary):
         action_name = "c-compile",
     )
 
+    # native-image both compiles and links through this compiler, so it needs
+    # the environment the C toolchain declares for those actions.
+    env = {}
+    for action_name in ["c-compile", "c++-link-executable"]:
+        env.update(cc_common.get_environment_variables(
+            feature_configuration = feature_configuration,
+            action_name = action_name,
+            variables = cc_common.empty_variables(),
+        ))
+    if "PATH" in env:
+        env["CC_TOOLCHAIN_PATH"] = env.pop("PATH")
+
     ctx.actions.run_shell(
         command = _NATIVE_IMAGE_SCRIPT.format(
             native_image = native_image_bin.executable.path,
@@ -83,6 +100,7 @@ def _run_native_image(ctx, output_dir, binary):
             ],
         ),
         outputs = [binary],
+        env = env,
         mnemonic = "NativeImage",
         progress_message = "Compiling native image for %{label}",
     )
