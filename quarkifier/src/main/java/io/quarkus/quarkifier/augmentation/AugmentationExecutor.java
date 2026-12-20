@@ -67,7 +67,7 @@ public final class AugmentationExecutor {
         case TEST -> ApplicationTestModelWriter.write(outputDir, appModel);
         case NATIVE -> {
           runAugmentation(config, partition.localAppJars(), appModel, outputDir);
-          NativeSourcesAssembler.assemble(outputDir, effectiveRuntimeJars);
+          NativeSourcesAssembler.assemble(outputDir, appModel);
         }
         case NORMAL -> {
           runAugmentation(config, partition.localAppJars(), appModel, outputDir);

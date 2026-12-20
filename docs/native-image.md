@@ -20,20 +20,12 @@ The `native=True` flag on `quarkus_app` creates a `<name>_native` target that pr
 
 ### 1. Add rules_graalvm to MODULE.bazel
 
-Quarkus 4.0 targets GraalVM 25 and rejects older releases. The
-`rules_graalvm` 0.11.1 release does not ship GraalVM 25 yet, so override it with
-a fork that does until a release with GraalVM 25 support is published. This is
-the configuration `examples/native_image` uses:
+Quarkus 4.0 targets GraalVM 25 and rejects older releases. Use `rules_graalvm`
+0.12.0 or newer: earlier releases do not ship GraalVM 25. This is the
+configuration `examples/native_image` uses:
 
 ```starlark
-bazel_dep(name = "rules_graalvm", version = "0.11.1")
-
-# Remove once a rules_graalvm release ships GraalVM 25 support.
-git_override(
-    module_name = "rules_graalvm",
-    commit = "0241d7a902171ce6d5647fa45f7f4789626edb4f",
-    remote = "https://github.com/sgammon/rules_graalvm.git",
-)
+bazel_dep(name = "rules_graalvm", version = "0.12.0")
 
 gvm = use_extension("@rules_graalvm//:extensions.bzl", "graalvm")
 gvm.graalvm(
@@ -144,33 +136,25 @@ The CC toolchain is resolved hermetically — no `use_default_shell_env` or syst
 
 ## GraalVM Version Compatibility
 
-| Quarkus Version | Required GraalVM | Notes |
-|-----------------|-----------------|-------|
-| 4.0.1 | Mandrel 25.0.5+ | Quarkus declares GraalVM 25.0.4 as its minimum, but see the known issue below |
+For Quarkus 4.0.2.1 on macOS ARM64, use GraalVM CE 25.1.3. The toolchain in
+[Setup](#1-add-rules_graalvm-to-modulebazel) selects this distribution with
+`distribution = "ce"`, `java_version = "25"`, and `version = "25.0.3"`.
+From `examples/native_image`, run `bazel build //:native_image_native` to
+produce the host executable, or `bazel test //:native_integration_test` to
+build and exercise it. Only the integration test is tagged `manual`;
+`bazel build //...` also builds the host executable.
 
-It needs the `rules_graalvm` override shown in [Setup](#1-add-rules_graalvm-to-modulebazel).
-
-### Known issue: host builds fail with Quarkus 4.0.1
-
-Host compilation (`native = True`) has no working GraalVM distribution with
-Quarkus 4.0.1 yet. Container compilation (`native_container_build = True`) with
-the default Mandrel builder image works.
-
-| GraalVM distribution | Failure |
-|---|---|
-| CE 25.0.1, 25.0.2 and Oracle GraalVM 25.0.4 | `NoSuchMethodError: ... DuringSetupAccessImpl.registerBuildTimeIndyIncludeList` from the generated `io.quarkus.runner.Feature` |
-| CE 25.1.3 and later Innovation releases (tested up to 25.5.5.0.3) | `Class initialization of io.netty.handler.codec.compression.BrotliOptions failed` (`NoClassDefFoundError` for brotli4j) |
-
-The generated feature uses the internal
-`registerBuildTimeIndyIncludeList` API on GraalVM releases older than 25.4; of
-the distributions tested, only Mandrel 25.0.5.1 provides it. GraalVM CE
-publishes only Innovation releases after 25.0.2, and on those Netty's
-`BrotliOptions` becomes reachable and is initialized at build time even though
-brotli4j is absent. `rules_graalvm` does not offer a Mandrel distribution.
+GraalVM CE 25.0.1 and 25.0.2, and Oracle GraalVM 25.0.4, fail in Quarkus's
+generated feature with a missing `registerBuildTimeIndyIncludeList` method
+([quarkusio/quarkus#58350](https://github.com/quarkusio/quarkus/issues/58350)).
+Container compilation uses the pinned Mandrel builder image and produces a
+Linux executable.
 
 Quarkus 4 writes `native-sources/native-image.args` with every argument
 double-quoted, so paths with spaces survive. The native rules rewrite the
-output name in both the quoted form and the older unquoted form.
+output name in both the quoted form and the older unquoted form. The
+Quarkifier preserves argument escapes and extends native metadata exclusion
+patterns to cover Bazel-stamped jars. This lets Quarkus keep Brotli optional.
 
 ## Troubleshooting
 
