@@ -1,9 +1,18 @@
 package io.quarkus.quarkifier.augmentation;
 
+import static io.quarkus.runtime.util.CommandLineQuoting.quoteForArgumentFile;
+
+import io.quarkus.bootstrap.model.ApplicationModel;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jboss.logging.Logger;
 
@@ -25,6 +34,10 @@ import org.jboss.logging.Logger;
 public final class NativeSourcesAssembler {
 
   private static final String NATIVE_IMAGE_ARGS = "native-image.args";
+  private static final String PROCESSED_PREFIX = "processed_";
+  // Quarkus 4 serializes each argument in double quotes, with backslash escapes.
+  private static final Pattern EXCLUDE_CONFIG_JAR =
+      Pattern.compile("(\"--exclude-config\"\\s+)\"((?:\\\\.|[^\"\\\\])*)\"");
   private static final Logger LOGGER = Logger.getLogger(NativeSourcesAssembler.class);
 
   private NativeSourcesAssembler() {}
@@ -36,11 +49,11 @@ public final class NativeSourcesAssembler {
    * native-image.args} are relative to the native-sources directory (Bazel sandbox compatibility).
    *
    * @param outputDir the quarkifier output directory (contains raw augmentation output)
-   * @param runtimeJars the runtime classpath jars (for validation)
+   * @param appModel the model used by Quarkus to name and package runtime jars
    * @return path to the native-sources subdirectory
    * @throws IOException if required files are missing or file operations fail
    */
-  public static Path assemble(Path outputDir, List<Path> runtimeJars) throws IOException {
+  public static Path assemble(Path outputDir, ApplicationModel appModel) throws IOException {
     Path nativeSources = findNativeSourcesDir(outputDir);
     if (nativeSources == null) {
       throw new IOException("native-sources directory not found in " + outputDir);
@@ -73,10 +86,10 @@ public final class NativeSourcesAssembler {
     LOGGER.infof("Native sources validated at: %s", nativeSources);
     LOGGER.infof("GraalVM version: %s", Files.readString(versionFile).strip());
 
-    // Rewrite classpath entries to be relative (idempotent operation)
     String argsContent = Files.readString(argsFile);
-    String rewritten = rewriteClasspathEntries(argsContent, nativeSources);
-    Files.writeString(argsFile, rewritten);
+    String relocated = rewriteClasspathEntries(argsContent, nativeSources);
+    Files.writeString(
+        argsFile, translateJarExclusions(relocated, processedJarNames(libDir, appModel)));
 
     return nativeSources;
   }
@@ -121,14 +134,59 @@ public final class NativeSourcesAssembler {
    * Bazel sandbox compatibility. This operation is idempotent.
    */
   static String rewriteClasspathEntries(String args, Path baseDir) {
-    // native-image.args produced by Quarkus sources-only mode uses relative paths.
-    // If absolute paths are present (shouldn't happen but defensive), convert them.
-    String unixBase = baseDir.toAbsolutePath().toString().replace('\\', '/');
-    String normalized = args.replace('\\', '/');
-    if (normalized.contains(unixBase)) {
-      normalized = normalized.replace(unixBase + "/", "");
-      normalized = normalized.replace(unixBase, "");
+    String prefix = baseDir.toAbsolutePath() + File.separator;
+    String portablePrefix = prefix.replace('\\', '/');
+    return args.replace(escapeArgumentFragment(prefix), "")
+        .replace(escapeArgumentFragment(portablePrefix), "");
+  }
+
+  private static String escapeArgumentFragment(String value) {
+    String quoted = quoteForArgumentFile(value);
+    return quoted.substring(1, quoted.length() - 1);
+  }
+
+  /** Maps packaged Bazel filenames to the equivalent Maven names used by extension selectors. */
+  private static Map<String, String> processedJarNames(Path libDir, ApplicationModel appModel) {
+    Map<String, String> names = new TreeMap<>();
+    for (var dependency : appModel.getRuntimeDependencies()) {
+      for (Path path : dependency.getResolvedPaths()) {
+        String fileName = path.getFileName().toString();
+        if (!fileName.startsWith(PROCESSED_PREFIX) || !fileName.endsWith(".jar")) {
+          continue;
+        }
+        for (String prefix : List.of("", "modified-")) {
+          String groupPrefix = prefix + dependency.getGroupId() + ".";
+          String packagedName = groupPrefix + fileName;
+          if (Files.isRegularFile(libDir.resolve(packagedName))) {
+            names.put(packagedName, groupPrefix + fileName.substring(PROCESSED_PREFIX.length()));
+          }
+        }
+      }
     }
-    return normalized;
+    return names;
+  }
+
+  /** Retains each original selector and adds exact matches for its Bazel-stamped jars. */
+  private static String translateJarExclusions(String args, Map<String, String> processedJarNames) {
+    return EXCLUDE_CONFIG_JAR
+        .matcher(args)
+        .replaceAll(
+            match -> {
+              String original = match.group(2).translateEscapes();
+              Pattern selector = Pattern.compile(original);
+              String aliases =
+                  processedJarNames.entrySet().stream()
+                      .filter(
+                          entry ->
+                              selector.matcher(entry.getValue()).find()
+                                  && !selector.matcher(entry.getKey()).find())
+                      .map(entry -> Pattern.quote(entry.getKey()))
+                      .collect(Collectors.joining("|"));
+              if (aliases.isEmpty()) {
+                return Matcher.quoteReplacement(match.group());
+              }
+              String expanded = "(?:" + original + ")|(?:^|[/\\\\])(?:" + aliases + ")$";
+              return Matcher.quoteReplacement(match.group(1) + quoteForArgumentFile(expanded));
+            });
   }
 }

@@ -12,7 +12,7 @@ The `native=True` flag on `quarkus_app` creates a `<name>_native` target that pr
 ## Prerequisites
 
 - **Bazel 7+, 8+, or 9+** with Bzlmod enabled
-- **Java 17+**
+- **Java 21+**
 - **`rules_graalvm`** with a GraalVM distribution registered (provides the `native-image` binary)
 - **C compiler** — provided automatically by Bazel's CC toolchain (Xcode on macOS, gcc on Linux)
 
@@ -20,27 +20,19 @@ The `native=True` flag on `quarkus_app` creates a `<name>_native` target that pr
 
 ### 1. Add rules_graalvm to MODULE.bazel
 
-Quarkus 3.33 and 3.40 target GraalVM 25, and 3.40 rejects older releases. The
-`rules_graalvm` 0.11.1 release does not ship GraalVM 25 yet, so override it with
-a fork that does until a release with GraalVM 25 support is published. This is
-the configuration `examples/native_image` uses:
+Quarkus 4.0 targets GraalVM 25 and rejects older releases. Use `rules_graalvm`
+0.12.0 or newer: earlier releases do not ship GraalVM 25. This is the
+configuration `examples/native_image` uses:
 
 ```starlark
-bazel_dep(name = "rules_graalvm", version = "0.11.1")
-
-# Remove once a rules_graalvm release ships GraalVM 25 support.
-git_override(
-    module_name = "rules_graalvm",
-    commit = "0241d7a902171ce6d5647fa45f7f4789626edb4f",
-    remote = "https://github.com/sgammon/rules_graalvm.git",
-)
+bazel_dep(name = "rules_graalvm", version = "0.12.0")
 
 gvm = use_extension("@rules_graalvm//:extensions.bzl", "graalvm")
 gvm.graalvm(
     name = "graalvm",
     distribution = "ce",
     java_version = "25",
-    version = "25.0.1",
+    version = "25.0.3",
 )
 use_repo(gvm, "graalvm")
 
@@ -140,16 +132,32 @@ Invokes `native-image` from the `rules_graalvm` toolchain with:
 - `-H:CCompilerPath=<path>` pointing to Bazel's CC toolchain compiler
 - `-o <output>` to write the binary to Bazel's declared output path
 
-The CC toolchain is resolved hermetically — no `use_default_shell_env` or system PATH dependency.
+The C compiler comes from Bazel's CC toolchain; the action does not use
+`use_default_shell_env`. `native-image` gets a `PATH` made of the compiler's
+directory plus any `PATH` the CC toolchain declares, so the compiler can find
+its linker and assembler (needed on Linux).
 
 ## GraalVM Version Compatibility
 
-| Quarkus Version | Required GraalVM | Notes |
-|-----------------|-----------------|-------|
-| 3.33.4.2 LTS | GraalVM 25+ | Requires a fork of `rules_graalvm` with GraalVM 25 support |
-| 3.40.1.2 LTS | GraalVM 25+ | Minimum enforced by Quarkus; requires a fork of `rules_graalvm` with GraalVM 25 support |
+For Quarkus 4.0.2.1, use GraalVM CE 25.1.3. The toolchain in
+[Setup](#1-add-rules_graalvm-to-modulebazel) selects this distribution with
+`distribution = "ce"`, `java_version = "25"`, and `version = "25.0.3"`.
+From `examples/native_image`, run `bazel build //:native_image_native` to
+produce the host executable, or `bazel test //:native_integration_test` to
+build and exercise it. Only the integration test is tagged `manual`;
+`bazel build //...` also builds the host executable.
 
-Both lines need the `rules_graalvm` override shown in [Setup](#1-add-rules_graalvm-to-modulebazel).
+GraalVM CE 25.0.1 and 25.0.2, and Oracle GraalVM 25.0.4, fail in Quarkus's
+generated feature with a missing `registerBuildTimeIndyIncludeList` method
+([quarkusio/quarkus#58350](https://github.com/quarkusio/quarkus/issues/58350)).
+Container compilation uses the pinned Mandrel builder image and produces a
+Linux executable.
+
+Quarkus 4 writes `native-sources/native-image.args` with every argument
+double-quoted, so paths with spaces survive. The native rules replace the
+quoted output name with Bazel's output path and fail if it is missing. The
+Quarkifier preserves argument escapes and extends native metadata exclusion
+patterns to cover Bazel-stamped jars. This lets Quarkus keep Brotli optional.
 
 ## Troubleshooting
 
@@ -259,7 +267,7 @@ Override the default Mandrel image:
 quarkus_app(
     name = "my_app",
     native_container_build = True,
-    native_builder_image = "quay.io/quarkus/ubi9-quarkus-graalvmce-builder-image:jdk-25",
+    native_builder_image = "quay.io/quarkus/ubi9-quarkus-graalvmce-builder-image:jdk-25@sha256:<digest>",
     deps = [":lib"],
 )
 ```

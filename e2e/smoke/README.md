@@ -34,11 +34,10 @@ file/argfile-based classpath handling in the rules and launchers:
 - `//big:augmentation_e2big_test`: `--local-app-jars` on the augmentation action
 - `//big:dev_e2big_test`: dev launcher classpath handling
 - `//big:test_e2big_test`: test launcher phase 1/2 classpath handling
-- `//big:native_e2big_test`: native-image args-file expansion.
-  Tagged `manual` (downloads GraalVM, runs a real native compile):
-  `bazel test //big:native_e2big_test`
+- `//big:native_e2big_test`: native-image args-file expansion, through a real
+  native compile (downloads GraalVM on first use)
 
-All non-manual tests pass since the E2BIG fix; a regression here means a
+All tests pass since the E2BIG fix; a regression here means a
 classpath went back onto a raw command line.
 
 ## Prerequisites

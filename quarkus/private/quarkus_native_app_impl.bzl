@@ -20,12 +20,12 @@ load("//quarkus/private:model_assembly.bzl", "assemble_application_model")
 _GVM_TOOLCHAIN_TYPE = "@rules_graalvm//graalvm/toolchain"
 
 # We cd into native-sources/ so that relative paths in the args file resolve
-# correctly. The args file ends with "<output-name> -jar <runner>.jar"
-# (Quarkus 3.33) or "-o <output-name> -jar <runner>.jar" (Quarkus 3.40+): the
-# output-name token, and its -o flag when present, is removed and replaced by
-# -o with the absolute output path. Monitoring options that may be incompatible with the installed
-# GraalVM version are stripped. The rewritten args are passed via @argfile
-# so the -cp line (one entry per dependency jar) never lands on argv (E2BIG).
+# correctly. The args file ends with "-o <output-name> -jar <runner>.jar".
+# Quarkus 4 writes every argument double-quoted (argument-file quoting, so
+# paths with spaces survive). The output-name token and its -o flag are removed
+# and replaced by -o with the absolute output path; the build fails if they are
+# not found. The rewritten args are passed via @argfile so the -cp line (one
+# entry per dependency jar) never lands on argv (E2BIG).
 _NATIVE_IMAGE_SCRIPT = """
 set -euo pipefail
 EXECROOT="$(pwd)"
@@ -37,9 +37,18 @@ case "$CC_PATH" in
   *) CC_PATH="$EXECROOT/$CC_PATH" ;;
 esac
 cd "{native_sources}"
+if ! grep -qF ' "-o" "{runner_name}" "-jar" ' native-image.args; then
+  echo "ERROR: native-image.args does not contain the expected output arguments for {runner_name}." >&2
+  exit 1
+fi
 REWRITTEN_ARGS=$(mktemp)
-sed -e 's| -o {runner_name} -jar | -jar |' -e 's| {runner_name} -jar | -jar |' -e 's|--enable-monitoring=[^ ]*||g' native-image.args > "$REWRITTEN_ARGS"
-exec "$NATIVE_IMAGE" "@$REWRITTEN_ARGS" -H:CCompilerPath="$CC_PATH" -o "$OUTPUT"
+sed -e 's| "-o" "{runner_name}" "-jar" | "-jar" |' native-image.args > "$REWRITTEN_ARGS"
+# The C compiler finds its linker and assembler through PATH, but Bazel starts
+# this action without one (bash's fallback PATH is not exported). Expose the
+# compiler's directory, followed by any PATH the C toolchain declares, only to
+# native-image so the commands above keep the shell's own lookup.
+PATH="$(dirname "$CC_PATH")${{CC_TOOLCHAIN_PATH:+:$CC_TOOLCHAIN_PATH}}" \\
+  exec "$NATIVE_IMAGE" "@$REWRITTEN_ARGS" -H:CCompilerPath="$CC_PATH" -o "$OUTPUT"
 """
 
 def _run_native_image(ctx, output_dir, binary):
@@ -60,6 +69,18 @@ def _run_native_image(ctx, output_dir, binary):
         action_name = "c-compile",
     )
 
+    # native-image both compiles and links through this compiler, so it needs
+    # the environment the C toolchain declares for those actions.
+    env = {}
+    for action_name in ["c-compile", "c++-link-executable"]:
+        env.update(cc_common.get_environment_variables(
+            feature_configuration = feature_configuration,
+            action_name = action_name,
+            variables = cc_common.empty_variables(),
+        ))
+    if "PATH" in env:
+        env["CC_TOOLCHAIN_PATH"] = env.pop("PATH")
+
     ctx.actions.run_shell(
         command = _NATIVE_IMAGE_SCRIPT.format(
             native_image = native_image_bin.executable.path,
@@ -76,6 +97,7 @@ def _run_native_image(ctx, output_dir, binary):
             ],
         ),
         outputs = [binary],
+        env = env,
         mnemonic = "NativeImage",
         progress_message = "Compiling native image for %{label}",
     )
