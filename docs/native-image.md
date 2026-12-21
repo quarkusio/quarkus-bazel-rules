@@ -132,11 +132,14 @@ Invokes `native-image` from the `rules_graalvm` toolchain with:
 - `-H:CCompilerPath=<path>` pointing to Bazel's CC toolchain compiler
 - `-o <output>` to write the binary to Bazel's declared output path
 
-The CC toolchain is resolved hermetically — no `use_default_shell_env` or system PATH dependency.
+The C compiler comes from Bazel's CC toolchain; the action does not use
+`use_default_shell_env`. `native-image` gets a `PATH` made of the compiler's
+directory plus any `PATH` the CC toolchain declares, so the compiler can find
+its linker and assembler (needed on Linux).
 
 ## GraalVM Version Compatibility
 
-For Quarkus 4.0.2.1 on macOS ARM64, use GraalVM CE 25.1.3. The toolchain in
+For Quarkus 4.0.2.1, use GraalVM CE 25.1.3. The toolchain in
 [Setup](#1-add-rules_graalvm-to-modulebazel) selects this distribution with
 `distribution = "ce"`, `java_version = "25"`, and `version = "25.0.3"`.
 From `examples/native_image`, run `bazel build //:native_image_native` to
@@ -151,8 +154,8 @@ Container compilation uses the pinned Mandrel builder image and produces a
 Linux executable.
 
 Quarkus 4 writes `native-sources/native-image.args` with every argument
-double-quoted, so paths with spaces survive. The native rules rewrite the
-output name in both the quoted form and the older unquoted form. The
+double-quoted, so paths with spaces survive. The native rules replace the
+quoted output name with Bazel's output path and fail if it is missing. The
 Quarkifier preserves argument escapes and extends native metadata exclusion
 patterns to cover Bazel-stamped jars. This lets Quarkus keep Brotli optional.
 
@@ -264,7 +267,7 @@ Override the default Mandrel image:
 quarkus_app(
     name = "my_app",
     native_container_build = True,
-    native_builder_image = "quay.io/quarkus/ubi9-quarkus-graalvmce-builder-image:jdk-25",
+    native_builder_image = "quay.io/quarkus/ubi9-quarkus-graalvmce-builder-image:jdk-25@sha256:<digest>",
     deps = [":lib"],
 )
 ```

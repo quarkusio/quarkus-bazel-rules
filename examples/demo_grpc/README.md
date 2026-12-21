@@ -50,8 +50,8 @@ demo_grpc/
   `Item`/`ItemService` gRPC classes and the Avro `AuditEvent`. Its handwritten
   `ContractEnvelope` compiles against both generated APIs.
 - **producer**: a plain `java_library` implementing the generated Mutiny
-  `ItemService` interface, exposed with `@GrpcService` on its own gRPC port
-  (`9000`, configured via `quarkus.grpc.server.port`). `ItemEntity` is a
+  `ItemService` interface, exposed with `@GrpcService` on the producer's HTTP
+  port (`8081`; Quarkus 4 serves gRPC on the HTTP server). `ItemEntity` is a
   Panache active-record entity (`PanacheEntityBase` with a manual `String`
   `@Id`, matching the proto `Item.id` field); every service method is
   `@Blocking` (JDBC blocks) and mutating ones are `@Transactional`.
@@ -67,12 +67,6 @@ demo_grpc/
   `/contracts/example` additionally proves that a downstream target can use
   both generated APIs and the handwritten `ContractEnvelope`.
 
-  It also sets `quarkus.grpc.dev-mode.force-server-start=false`: without it,
-  Quarkus's gRPC Dev UI support force-starts a local gRPC server in dev mode
-  even for a client-only app, which binds the same default port (`9000`) the
-  producer already uses — a conflict that only shows up when running
-  `consumer_dev` and `producer_dev` side by side.
-
 ## Build & Run
 
 Docker must be running (Dev Services starts a disposable PostgreSQL container
@@ -82,7 +76,7 @@ for the producer).
 # Build everything
 bazel build //...
 
-# Run the producer in dev mode (gRPC on :9000, Dev Services starts PostgreSQL)
+# Run the producer in dev mode (REST and gRPC on :8081, Dev Services starts PostgreSQL)
 bazel run //producer:producer_dev
 
 # In another terminal, run the consumer (REST on :8080)

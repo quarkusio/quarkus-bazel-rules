@@ -20,10 +20,9 @@ load("//quarkus/private:versions.bzl", "DEFAULT_NATIVE_BUILDER_IMAGE")
 # Container runtime auto-detection is backported from Quarkus
 # ContainerRuntimeUtil.java. Inside the container, the args file ends with
 # "-o <app_name>-runner -jar <runner>.jar". Quarkus 4 writes every argument
-# double-quoted (argument-file quoting); the unquoted forms are still matched.
-# The output-name token and its -o flag are removed and replaced by -o with the
-# mounted output path, and monitoring options that may be incompatible with the
-# builder image's GraalVM version are stripped.
+# double-quoted (argument-file quoting). The output-name token and its -o flag
+# are removed and replaced by -o with the mounted output path; the build fails
+# if they are not found.
 _CONTAINER_BUILD_SCRIPT = """
 set -euo pipefail
 
@@ -109,12 +108,11 @@ $RUNTIME run --rm "${{USER_ARGS[@]}}" --entrypoint bash \\
   -c '
     mkdir -p /tmp/work && cd /tmp/work &&
     cp -a /project-src/. . &&
-    sed \\
-      -e "s| \\"-o\\" \\"{app_name}-runner\\" \\"-jar\\" | \\"-jar\\" |" \\
-      -e "s|\\"--enable-monitoring=[^\\"]*\\"||g" \\
-      -e "s| -o {app_name}-runner -jar | -jar |" \\
-      -e "s| {app_name}-runner -jar | -jar |" \\
-      -e "s|--enable-monitoring=[^ ]*||g" \\
+    grep -qF " \\"-o\\" \\"{app_name}-runner\\" \\"-jar\\" " native-image.args || {{
+      echo "ERROR: native-image.args does not contain the expected output arguments for {app_name}-runner." >&2
+      exit 1
+    }} &&
+    sed -e "s| \\"-o\\" \\"{app_name}-runner\\" \\"-jar\\" | \\"-jar\\" |" \\
       native-image.args > /tmp/work/native-image.args.rewritten &&
     native-image @/tmp/work/native-image.args.rewritten -o /output/{app_name}
   '

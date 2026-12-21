@@ -85,9 +85,9 @@ See the [Getting Started guide](docs/getting-started.md) for full setup instruct
 | rules_quarkus | Quarkus | Java | Branch | Status |
 |---|---|---|---|---|
 | 2.x | `4.0.2.1` | 21+ | `main` | Active development |
-| 1.0.x | `3.33.4.2` (LTS), `3.40.1.2` (LTS) | 17+ | [`1.0`](https://github.com/quarkusio/quarkus-bazel-rules/tree/1.0) | Bug fixes and LTS patch bumps until the Quarkus 3.33 and 3.40 LTS end of life |
+| 1.x | `3.33.5.1` (LTS), `3.40.2.1` (LTS) | 17+ | [`1.0`](https://github.com/quarkusio/quarkus-bazel-rules/tree/1.0) | Bug fixes and LTS patch bumps until the Quarkus 3.33 and 3.40 LTS end of life |
 
-Quarkus 3.x applications stay on rules_quarkus 1.0.x. See the
+Quarkus 3.x applications stay on rules_quarkus 1.x. See the
 [2.0 migration guide](docs/migrations/migration-2.0.md) to move to Quarkus 4.
 
 ## Documentation

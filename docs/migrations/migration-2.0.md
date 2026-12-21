@@ -8,23 +8,17 @@ Java versions, an application needs one new `maven.install` setting (step 3).
 
 ## Staying on Quarkus 3.x
 
-rules_quarkus 1.0.x keeps supporting Quarkus `3.33.4.2` and `3.40.1.2` LTS. It
+rules_quarkus 1.x keeps supporting Quarkus `3.33.5.1` and `3.40.2.1` LTS. It
 is maintained on the [`1.0` branch](https://github.com/quarkusio/quarkus-bazel-rules/tree/1.0)
 with bug fixes and LTS patch bumps until the Quarkus 3.33 and 3.40 LTS end of
-life. Keep `bazel_dep(name = "rules_quarkus", version = "1.0.x")` to stay there.
-
-2.0 raises the module's `compatibility_level` to 2. If another module in your
-dependency graph requires rules_quarkus 2.x while yours requires 1.0.x, Bazel
-fails with an incompatible-versions error instead of silently moving your
-Quarkus 3 application to a release that does not support it.
+life. Keep a 1.x `bazel_dep(name = "rules_quarkus", ...)` version to stay there.
 
 ## What changed
 
-| | 1.0.x | 2.0 |
+| | 1.x | 2.0 |
 |---|---|---|
-| Quarkus | `3.33.4.2`, `3.40.1.2` | `4.0.2.1` |
+| Quarkus | `3.33.5.1`, `3.40.2.1` | `4.0.2.1` |
 | Java | 17+ | 21+ |
-| `compatibility_level` | 0 | 2 |
 | GraalVM (native) | 25+ | 25+ |
 
 ## 1. Use Java 21
@@ -127,7 +121,7 @@ bazel build //...
   a BUILD file still uses the CDI 4 target. Use `@maven//:jakarta_cdi_jakarta_cdi_api`
   (step 3).
 - **`Unsupported Quarkus minor version '3.40'`**: the workspace still names a
-  Quarkus 3 version. Move to `4.0.2.1`, or stay on rules_quarkus 1.0.x.
+  Quarkus 3 version. Move to `4.0.2.1`, or stay on rules_quarkus 1.x.
 - **`rules_quarkus needs Java 21 or newer to run the quarkifier`**: `JAVA_HOME`
   or `java` on `PATH` is older than 21 and no hermetic fallback exists for the
   host platform. Point `JAVA_HOME` at a Java 21+ JDK.

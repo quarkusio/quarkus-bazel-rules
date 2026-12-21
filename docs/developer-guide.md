@@ -183,21 +183,20 @@ MAVEN_CENTRAL = "https://repo1.maven.org/maven2"
 
 When a minor is dropped, remove its entries everywhere above. Dropping a Quarkus
 major (as 2.0 did with Quarkus 3.x) is a breaking change: bump the rules_quarkus
-major version and `compatibility_level`, and keep the previous line alive on a
-maintenance branch.
+major version and keep the previous line alive on a maintenance branch.
 
 ## Release lines and backports
 
 | Branch | rules_quarkus | Quarkus | Java |
 |---|---|---|---|
 | `main` | 2.x | 4.x | 21+ |
-| `1.0` | 1.0.x | 3.33/3.40 LTS | 17+ |
+| `1.0` | 1.x | 3.33/3.40 LTS | 17+ |
 
 The `1.0` branch receives bug fixes, security fixes, and Quarkus LTS patch
 bumps only, until the Quarkus 3.33 and 3.40 LTS end of life. Land a fix on
 `main` first, then open a pull request that cherry-picks it onto `1.0`. CI and
 buildifier run on both branches. To release, tag the branch tip (for example
-`v1.0.2` on `1.0`); `release.yaml` runs on any `v*.*.*` tag and publishes to the
+`v1.1.1` on `1.0`); `release.yaml` runs on any `v*.*.*` tag and publishes to the
 BCR.
 
 ## Using this as a development dependency of other rules

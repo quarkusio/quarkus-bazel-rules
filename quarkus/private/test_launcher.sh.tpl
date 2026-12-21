@@ -218,8 +218,13 @@ _write_bazel_test_xml() {
 
 # Bazel instruments local jars before the test starts. Its runner jar is used
 # only for the matching offline JaCoCo runtime; ConsoleLauncher remains main.
+# Quarkus's fixed default test ports (8081/8444) collide when Bazel runs test
+# targets concurrently; let the OS pick free ones. jvm_flags come later on the
+# command line, so a target can still pin a port.
 TEST_JVM_ARGS=(
   "-Djava.util.logging.manager=org.jboss.logmanager.LogManager"
+  "-Dquarkus.http.test-port=0"
+  "-Dquarkus.http.test-ssl-port=0"
 )
 if [ "$TEST_KIND" = "integration" ]; then
   ARTIFACT_METADATA_DIR=$(mktemp -d "${TEST_TMPDIR:-/tmp}/quarkus-artifact.XXXXXX")
@@ -230,8 +235,6 @@ if [ "$TEST_KIND" = "integration" ]; then
 
   TEST_JVM_ARGS+=(
     "-Dbuild.output.directory=${ARTIFACT_METADATA_DIR}"
-    "-Dquarkus.http.test-port=0"
-    "-Dquarkus.http.test-ssl-port=0"
   )
   if [ "$ARTIFACT_TYPE" = "native" ]; then
     TEST_JVM_ARGS+=("-Dnative.image.path=${ARTIFACT_PATH}")

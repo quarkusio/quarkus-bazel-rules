@@ -13,8 +13,8 @@ applications. The Starlark rules invoke the Quarkus build API through the Java
   (`quarkus/private/versions.bzl`), currently `4.0.2.1`. The version matrix
   machinery (one quarkifier and Maven repository per minor) stays in place even
   with a single entry.
-- `main` is rules_quarkus 2.x (Quarkus 4). The `1.0` branch maintains 1.0.x for
-  Quarkus `3.33.4.2` and `3.40.1.2` LTS (fixes and LTS patch bumps only).
+- `main` is rules_quarkus 2.x (Quarkus 4). The `1.0` branch maintains 1.x for
+  Quarkus `3.33.5.1` and `3.40.2.1` LTS (fixes and LTS patch bumps only).
 - A Bazel workspace selects one Quarkus version; mixed versions in one
   workspace are not supported.
 - Supported Bazel versions are 7, 8, and 9, with Bzlmod only.

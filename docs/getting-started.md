@@ -20,12 +20,12 @@ bazel_dep(name = "rules_java", version = "9.6.1")
 bazel_dep(name = "rules_jvm_external", version = "6.10")
 
 # Quarkus rules
-bazel_dep(name = "rules_quarkus", version = "1.0.0")
+bazel_dep(name = "rules_quarkus", version = "2.0.0")
 ```
 
 > **Upgrading from 0.x?** The module was renamed from `com_clementguillot_rules_quarkus`. See [Migrating from 0.x to 1.0](migrations/migration-1.0.md).
 >
-> **Upgrading from 1.0.x?** rules_quarkus 2.0 supports Quarkus 4 and Java 21 only. See [Migrating from 1.0 to 2.0](migrations/migration-2.0.md).
+> **Upgrading from 1.x?** rules_quarkus 2.0 supports Quarkus 4 and Java 21 only. See [Migrating from 1.0 to 2.0](migrations/migration-2.0.md).
 
 ## 2. Declare Maven Dependencies
 
@@ -55,7 +55,7 @@ Deployment and conditional artifacts are resolved with the toolchain's
 `platform_boms` (the platform BOM by default), mirroring Maven's dependency
 management.
 
-> **Supported versions**: You must use exactly `4.0.2.1`. Quarkus 3.x applications use rules_quarkus 1.0.x (`3.33.4.2` or `3.40.1.2`).
+> **Supported versions**: You must use exactly `4.0.2.1`. Quarkus 3.x applications use rules_quarkus 1.x (`3.33.5.1` or `3.40.2.1`).
 >
 > **Known limitation**: a single Bazel workspace can configure only one `quarkus.toolchain()` today, so you cannot build different Quarkus minor versions side by side in the same workspace.
 
@@ -87,9 +87,8 @@ an `-deployment` suffix.
 
 The configured `quarkus_version` applies to every `quarkus_app`, generated
 `<name>_dev` target, `quarkus_test`, and `quarkus_integration_test` target in
-the workspace. For projects that need to validate both supported versions, use
-separate workspaces, separate example directories, or separate CI jobs with
-different `MODULE.bazel` configurations.
+the workspace. To validate several Quarkus versions, use separate workspaces or
+separate CI jobs with different `MODULE.bazel` configurations.
 
 ### Toolchain Options
 
@@ -319,9 +318,9 @@ quarkus_integration_test(
 The test dependency closure must include the application library directly or
 transitively. By default, package and automatic discovery select classes ending
 in `IT`; `test_classes` can explicitly select a differently named annotated
-class. Integration HTTP and HTTPS ports are dynamically allocated so Bazel can
-run targets concurrently. Override them with `jvm_flags` when a fixed port is
-required:
+class. As for every `quarkus_test`, the HTTP and HTTPS test ports are
+dynamically allocated so Bazel can run targets concurrently. Override them with
+`jvm_flags` when a fixed port is required:
 
 ```starlark
 jvm_flags = ["-Dquarkus.http.test-port=8081"]

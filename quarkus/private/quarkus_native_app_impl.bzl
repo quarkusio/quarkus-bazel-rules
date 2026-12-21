@@ -22,11 +22,10 @@ _GVM_TOOLCHAIN_TYPE = "@rules_graalvm//graalvm/toolchain"
 # We cd into native-sources/ so that relative paths in the args file resolve
 # correctly. The args file ends with "-o <output-name> -jar <runner>.jar".
 # Quarkus 4 writes every argument double-quoted (argument-file quoting, so
-# paths with spaces survive); the unquoted forms, including the older
-# "<output-name> -jar <runner>.jar", are still matched. The output-name token
-# and its -o flag are removed and replaced by -o with the absolute output path. Monitoring options that may be incompatible with the installed
-# GraalVM version are stripped. The rewritten args are passed via @argfile
-# so the -cp line (one entry per dependency jar) never lands on argv (E2BIG).
+# paths with spaces survive). The output-name token and its -o flag are removed
+# and replaced by -o with the absolute output path; the build fails if they are
+# not found. The rewritten args are passed via @argfile so the -cp line (one
+# entry per dependency jar) never lands on argv (E2BIG).
 _NATIVE_IMAGE_SCRIPT = """
 set -euo pipefail
 EXECROOT="$(pwd)"
@@ -38,14 +37,12 @@ case "$CC_PATH" in
   *) CC_PATH="$EXECROOT/$CC_PATH" ;;
 esac
 cd "{native_sources}"
+if ! grep -qF ' "-o" "{runner_name}" "-jar" ' native-image.args; then
+  echo "ERROR: native-image.args does not contain the expected output arguments for {runner_name}." >&2
+  exit 1
+fi
 REWRITTEN_ARGS=$(mktemp)
-sed \\
-  -e 's| "-o" "{runner_name}" "-jar" | "-jar" |' \\
-  -e 's|"--enable-monitoring=[^"]*"||g' \\
-  -e 's| -o {runner_name} -jar | -jar |' \\
-  -e 's| {runner_name} -jar | -jar |' \\
-  -e 's|--enable-monitoring=[^ ]*||g' \\
-  native-image.args > "$REWRITTEN_ARGS"
+sed -e 's| "-o" "{runner_name}" "-jar" | "-jar" |' native-image.args > "$REWRITTEN_ARGS"
 # The C compiler finds its linker and assembler through PATH, but Bazel starts
 # this action without one (bash's fallback PATH is not exported). Expose the
 # compiler's directory, followed by any PATH the C toolchain declares, only to
