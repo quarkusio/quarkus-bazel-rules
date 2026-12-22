@@ -45,6 +45,7 @@ register_toolchains("@graalvm//:sdk")
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
+    name = "smoke_maven",
     artifacts = [
         "io.quarkus:quarkus-rest:3.40.2.1",
         "io.quarkus:quarkus-arc:3.40.2.1",
@@ -64,11 +65,13 @@ maven.install(
     ],
     lock_file = "//:maven_install.json",
 )
-use_repo(maven, "maven")
+use_repo(maven, "smoke_maven")
 
 quarkus = use_extension("@rules_quarkus//quarkus:extensions.bzl", "quarkus")
 quarkus.toolchain(
     lock_file = "//:maven_install.json",
+    # Non-default repository name, used by quarkus_test()'s JUnit deps.
+    maven_repo = "smoke_maven",
     quarkifier_source_dir = "@rules_quarkus//:MODULE.bazel",
     quarkus_version = "3.40.2.1",
 )

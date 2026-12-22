@@ -84,10 +84,44 @@ different `MODULE.bazel` configurations.
 |---|---|---|
 | `quarkus_version` | (required) | Quarkus version: `"3.33.5.1"` or `"3.40.2.1"` |
 | `lock_file` | `None` | Path to `maven_install.json` for extension auto-discovery |
+| `maven_repo` | `"maven"` | Name of the `rules_jvm_external` repository (as bound with `use_repo(maven, ...)`) that `quarkus_test` and `quarkus_integration_test` take their JUnit 5 and Hamcrest jars from. See [Custom Maven repository name](#custom-maven-repository-name) |
 | `extension_group_prefixes` | `["io.quarkus", "io.quarkiverse."]` | Deprecated compatibility option; descriptor discovery no longer filters by groupId |
 | `quarkifier_source_dir` | `None` | Label in the rules_quarkus source dir for local dev builds |
 | `platform_boms` | `["io.quarkus.platform:quarkus-bom:<quarkus_version>"]` | Quarkus platform BOM imports (G:A:V). They populate the model's platform metadata and manage versions when resolving deployment and conditional artifacts |
 | `quarkifier_sha256` | `""` | SHA-256 pin for the quarkifier jar download. Released versions carry their own checksums, so this is only needed with `git_override`/`archive_override` (the build prints the hash to pin when verification is off) |
+
+### Custom Maven repository name
+
+`quarkus_test()` and `quarkus_integration_test()` depend on JUnit 5 and Hamcrest
+jars from `@maven` by default. If your workspace binds the `rules_jvm_external`
+repository under another name, or keeps Quarkus dependencies in a separate
+`maven.install`, set `maven_repo` to that name:
+
+```starlark
+maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
+maven.install(
+    name = "maven_quarkus",
+    artifacts = [
+        # ... Quarkus artifacts plus junit-jupiter, junit-jupiter-api,
+        # junit-platform-console-standalone, junit-platform-launcher, hamcrest
+    ],
+    lock_file = "//:maven_install_quarkus.json",
+)
+use_repo(maven, "maven_quarkus")
+
+quarkus.toolchain(
+    quarkus_version = "3.40.2.1",
+    lock_file = "//:maven_install_quarkus.json",
+    maven_repo = "maven_quarkus",
+)
+```
+
+`maven_repo` must be the repository that `lock_file` belongs to. The lock file
+does not record its repository name, so rules_quarkus cannot verify that
+directly; module resolution fails if the name is not a valid repository name or,
+for a non-default name, if the lock file lacks the JUnit 5 and Hamcrest
+artifacts. A name that is valid but not bound with `use_repo` fails when a
+`quarkus_test` target is analyzed.
 
 ## 4. Create Your Application
 

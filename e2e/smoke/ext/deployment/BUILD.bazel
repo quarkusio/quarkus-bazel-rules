@@ -6,15 +6,15 @@ load("@rules_jvm_external//:defs.bzl", "java_export")
 package(default_visibility = ["//visibility:public"])
 
 DEPLOYMENT_DEPS = [
-    "@maven//:io_quarkus_quarkus_arc_deployment",
-    "@maven//:io_quarkus_quarkus_core_deployment",
+    "@smoke_maven//:io_quarkus_quarkus_arc_deployment",
+    "@smoke_maven//:io_quarkus_quarkus_core_deployment",
 ]
 
 java_plugin(
     name = "quarkus_processor",
     generates_api = False,
     processor_class = "io.quarkus.annotation.processor.ExtensionAnnotationProcessor",
-    deps = ["@maven//:io_quarkus_quarkus_extension_processor"],
+    deps = ["@smoke_maven//:io_quarkus_quarkus_extension_processor"],
 )
 
 java_library(
@@ -26,9 +26,9 @@ java_library(
     # @io.quarkus.Generated); not a published POM dependency.
     deps = DEPLOYMENT_DEPS + [
         "//ext/runtime:runtime_lib",
-        "@maven//:io_quarkus_quarkus_bootstrap_app_model",
-        "@maven//:io_quarkus_quarkus_bootstrap_core",
-        "@maven//:io_quarkus_quarkus_core",
+        "@smoke_maven//:io_quarkus_quarkus_bootstrap_app_model",
+        "@smoke_maven//:io_quarkus_quarkus_bootstrap_core",
+        "@smoke_maven//:io_quarkus_quarkus_core",
     ],
 )
 

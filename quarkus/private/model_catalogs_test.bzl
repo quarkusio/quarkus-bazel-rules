@@ -1,7 +1,7 @@
 "Unit tests for external model-catalog normalization."
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
-load("//quarkus:extensions.bzl", "conditional_catalog_for_test", "coursier_artifact_for_test", "coursier_report_coordinate_for_test", "deployment_catalog_for_test", "dev_mode_artifacts_for_test", "jar_target_name_for_test", "java_major_version_for_test", "maven_target_name_for_test", "min_java_version_for_test", "runtime_catalog_for_test", "runtime_discovery_artifacts_for_test", "runtime_resolution_roots_for_test")
+load("//quarkus:extensions.bzl", "conditional_catalog_for_test", "coursier_artifact_for_test", "coursier_report_coordinate_for_test", "deployment_catalog_for_test", "dev_mode_artifacts_for_test", "jar_target_name_for_test", "java_major_version_for_test", "maven_repo_error_for_test", "maven_target_name_for_test", "min_java_version_for_test", "runtime_catalog_for_test", "runtime_discovery_artifacts_for_test", "runtime_resolution_roots_for_test")
 
 def _runtime_catalog_v3_test_impl(ctx):
     env = unittest.begin(ctx)
@@ -559,6 +559,33 @@ def _conditional_catalog_test_impl(ctx):
 
 conditional_catalog_test = unittest.make(_conditional_catalog_test_impl)
 
+def _maven_repo_error_test_impl(ctx):
+    env = unittest.begin(ctx)
+    infra = {
+        key: {"version": "1"}
+        for key in [
+            "org.hamcrest:hamcrest",
+            "org.junit.jupiter:junit-jupiter",
+            "org.junit.jupiter:junit-jupiter-api",
+            "org.junit.platform:junit-platform-console-standalone",
+            "org.junit.platform:junit-platform-launcher",
+        ]
+    }
+    asserts.equals(env, None, maven_repo_error_for_test("maven", None))
+    asserts.equals(env, None, maven_repo_error_for_test("maven", {"artifacts": {}}))
+    asserts.equals(env, None, maven_repo_error_for_test("maven_quarkus", {"artifacts": infra}))
+    asserts.equals(env, None, maven_repo_error_for_test("maven_quarkus", None))
+    asserts.true(env, "must not be empty" in maven_repo_error_for_test("", None))
+    asserts.true(env, "not a valid repository name" in maven_repo_error_for_test("@maven", None))
+    asserts.true(env, "not a valid repository name" in maven_repo_error_for_test("my repo", None))
+
+    mismatch = maven_repo_error_for_test("maven_quarkus", {"artifacts": {"org.hamcrest:hamcrest": {"version": "1"}}})
+    asserts.true(env, "same rules_jvm_external repository as lock_file" in mismatch)
+    asserts.true(env, "org.junit.jupiter:junit-jupiter," in mismatch)
+    return unittest.end(env)
+
+maven_repo_error_test = unittest.make(_maven_repo_error_test_impl)
+
 def model_catalogs_test_suite():
     unittest.suite(
         "model_catalogs_tests",
@@ -574,4 +601,5 @@ def model_catalogs_test_suite():
         deployment_catalog_test,
         deployment_catalog_explicit_jar_type_test,
         conditional_catalog_test,
+        maven_repo_error_test,
     )
