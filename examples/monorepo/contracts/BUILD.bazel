@@ -1,0 +1,35 @@
+load("@protobuf//bazel:proto_library.bzl", "proto_library")
+load("@quarkus//:defs.bzl", "quarkus_java_library")
+load("@rules_go//proto:def.bzl", "go_proto_library")
+
+# Java side: Quarkus runs its own gRPC code generation.
+quarkus_java_library(
+    name = "contracts_java",
+    codegen_srcs = ["src/main/proto/item.proto"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@maven//:com_google_guava_guava",
+        "@maven//:com_google_protobuf_protobuf_java",
+        "@maven//:io_grpc_grpc_api",
+        "@maven//:io_grpc_grpc_protobuf",
+        "@maven//:io_grpc_grpc_stub",
+        "@maven//:io_quarkus_quarkus_grpc",
+        "@maven//:io_quarkus_quarkus_grpc_api",
+        "@maven//:io_quarkus_quarkus_grpc_stubs",
+        "@maven//:io_smallrye_reactive_mutiny",
+        "@maven//:jakarta_annotation_jakarta_annotation_api",
+    ],
+)
+
+# Go side: the same .proto file, with the usual Go rules.
+proto_library(
+    name = "contracts_proto",
+    srcs = ["src/main/proto/item.proto"],
+)
+
+go_proto_library(
+    name = "contracts_go",
+    importpath = "acme.org/contracts",
+    proto = ":contracts_proto",
+    visibility = ["//visibility:public"],
+)
