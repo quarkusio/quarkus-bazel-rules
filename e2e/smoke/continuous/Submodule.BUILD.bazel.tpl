@@ -6,8 +6,8 @@ java_library(
     srcs = ["SubmoduleService.java"],
     visibility = ["//visibility:public"],
     deps = [
-        "@maven//:io_quarkus_quarkus_arc",
-        "@maven//:jakarta_enterprise_jakarta_enterprise_cdi_api",
+        "@smoke_maven//:io_quarkus_quarkus_arc",
+        "@smoke_maven//:jakarta_enterprise_jakarta_enterprise_cdi_api",
     ],
 )
 
@@ -18,9 +18,9 @@ java_library(
     visibility = ["//visibility:public"],
     deps = [
         ":lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:jakarta_inject_jakarta_inject_api",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:jakarta_inject_jakarta_inject_api",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 

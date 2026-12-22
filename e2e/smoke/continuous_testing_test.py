@@ -133,7 +133,7 @@ def prepare(workspace):
         '    name = "test",\n'
         '    srcs = glob(["src/test/java/**/*.java"], allow_empty = True),\n'
         '    test_packages = ["emptyglob"],\n'
-        '    deps = ["//submodule:lib", "@maven//:org_junit_jupiter_junit_jupiter_api"],\n'
+        '    deps = ["//submodule:lib", "@smoke_maven//:org_junit_jupiter_junit_jupiter_api"],\n'
         '    visibility = ["//visibility:public"],\n'
         ')\n'
     )

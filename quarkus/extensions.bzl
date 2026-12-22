@@ -462,6 +462,49 @@ def _runtime_discovery_artifacts(lock_data):
 coursier_artifact_for_test = _coursier_artifact
 runtime_discovery_artifacts_for_test = _runtime_discovery_artifacts
 
+_DEFAULT_MAVEN_REPO = "maven"
+
+# Lock-file keys of the artifacts behind _TEST_INFRASTRUCTURE_DEPS.
+_TEST_INFRASTRUCTURE_LOCK_KEYS = [
+    "org.hamcrest:hamcrest",
+    "org.junit.jupiter:junit-jupiter",
+    "org.junit.jupiter:junit-jupiter-api",
+    "org.junit.platform:junit-platform-console-standalone",
+    "org.junit.platform:junit-platform-launcher",
+]
+
+def _maven_repo_error(maven_repo, lock_data):
+    """Returns why `maven_repo` is unusable, or None.
+
+    The repo name is only resolved when a quarkus_test() target is analyzed, so
+    a mismatch would otherwise surface late as a confusing missing-repository
+    error. The lock file cannot name its repository, so for a non-default
+    `maven_repo` we check that the lock provides the test-infrastructure jars
+    that repository must supply.
+    """
+    if not maven_repo:
+        return "quarkus.toolchain(maven_repo) must not be empty"
+    first = maven_repo[0]
+    if not (first.isalpha() or first == "_") or any([
+        not (c.isalnum() or c in "_.-")
+        for c in maven_repo.elems()
+    ]):
+        return ("quarkus.toolchain(maven_repo = '{}') is not a valid repository name; " +
+                "pass the name bound with use_repo(maven, ...), without '@'").format(maven_repo)
+    if maven_repo == _DEFAULT_MAVEN_REPO or lock_data == None:
+        return None
+    artifacts = lock_data.get("artifacts", {})
+    missing = [key for key in _TEST_INFRASTRUCTURE_LOCK_KEYS if key not in artifacts]
+    if missing:
+        return ("quarkus.toolchain(maven_repo = '{}') must name the same rules_jvm_external repository " +
+                "as lock_file, but the lock file lacks the artifacts quarkus_test() needs: {}").format(
+            maven_repo,
+            ", ".join(missing),
+        )
+    return None
+
+maven_repo_error_for_test = _maven_repo_error
+
 # ---- Quarkifier tool resolution ----
 
 def _build_quarkifier_from_source(rctx):
@@ -2070,6 +2113,9 @@ def _quarkus_impl(mctx):
     if tc.lock_file:
         repo_attrs["lock_file"] = tc.lock_file
     repo_attrs["maven_repo"] = tc.maven_repo
+    maven_repo_error = _maven_repo_error(tc.maven_repo, json.decode(mctx.read(tc.lock_file)) if tc.lock_file else None)
+    if maven_repo_error:
+        fail(maven_repo_error)
     repo_attrs.update(_quarkifier_repo_attrs(tc, minor))
 
     fallback_java = _REMOTE_JDK_JAVA.get(_host_platform_key(mctx.os))
@@ -2119,7 +2165,13 @@ Apparent repo name of the rules_jvm_external repository (as bound with
 `use_repo(maven, ...)` in the root module) that provides the JUnit 5 and
 Hamcrest jars `quarkus_test()` and `quarkus_integration_test()` depend on.
 Defaults to `maven`. Set it when your workspace names that repository
-differently, or keeps Quarkus dependencies in a separate repository.
+differently, or keeps Quarkus dependencies in a separate repository. It must
+be the repository `lock_file` belongs to, and it must provide
+`org.junit.jupiter:junit-jupiter`, `junit-jupiter-api`,
+`org.junit.platform:junit-platform-console-standalone`, `junit-platform-launcher`
+and `org.hamcrest:hamcrest`. A name that is not a valid repository name, or a
+non-default name whose `lock_file` lacks those artifacts, fails during module
+resolution.
 """,
         ),
         "quarkus_version": attr.string(

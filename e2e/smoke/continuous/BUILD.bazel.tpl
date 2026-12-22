@@ -9,8 +9,8 @@ quarkus_java_library(
         "//dep:value",
         "//ext/runtime",
         "//submodule:lib",
-        "@maven//:io_quarkus_quarkus_rest",
-        "@maven//:jakarta_ws_rs_jakarta_ws_rs_api",
+        "@smoke_maven//:io_quarkus_quarkus_rest",
+        "@smoke_maven//:jakarta_ws_rs_jakarta_ws_rs_api",
     ],
 )
 
@@ -47,8 +47,8 @@ quarkus_test(
         ":lib",
         ":test_codegen",
         "//helper",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 
@@ -95,8 +95,8 @@ quarkus_test(
     ["tests/SelectedTest.java"],
     [
         ":lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 

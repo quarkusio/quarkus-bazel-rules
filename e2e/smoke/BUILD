@@ -76,11 +76,11 @@ quarkus_java_library(
         "//contracts",
         # Locally-built custom extension (runtime side); deployment is auto-wired.
         "//ext/runtime",
-        "@maven//:io_quarkus_quarkus_arc",
-        "@maven//:io_quarkus_quarkus_core",
-        "@maven//:io_quarkus_quarkus_rest",
-        "@maven//:jakarta_inject_jakarta_inject_api",
-        "@maven//:jakarta_ws_rs_jakarta_ws_rs_api",
+        "@smoke_maven//:io_quarkus_quarkus_arc",
+        "@smoke_maven//:io_quarkus_quarkus_core",
+        "@smoke_maven//:io_quarkus_quarkus_rest",
+        "@smoke_maven//:jakarta_inject_jakarta_inject_api",
+        "@smoke_maven//:jakarta_ws_rs_jakarta_ws_rs_api",
     ],
 )
 
@@ -93,18 +93,18 @@ quarkus_java_library(
     },
     codegen_srcs = ["src/main/proto/greeting.proto"],
     deps = [
-        "@maven//:com_google_guava_guava",
-        "@maven//:com_google_protobuf_protobuf_java",
-        "@maven//:io_grpc_grpc_api",
-        "@maven//:io_grpc_grpc_protobuf",
-        "@maven//:io_grpc_grpc_stub",
-        "@maven//:io_quarkus_quarkus_grpc",
-        "@maven//:io_quarkus_quarkus_grpc_api",
-        "@maven//:io_quarkus_quarkus_grpc_stubs",
-        "@maven//:io_quarkus_quarkus_rest",
-        "@maven//:io_smallrye_reactive_mutiny",
-        "@maven//:jakarta_annotation_jakarta_annotation_api",
-        "@maven//:jakarta_ws_rs_jakarta_ws_rs_api",
+        "@smoke_maven//:com_google_guava_guava",
+        "@smoke_maven//:com_google_protobuf_protobuf_java",
+        "@smoke_maven//:io_grpc_grpc_api",
+        "@smoke_maven//:io_grpc_grpc_protobuf",
+        "@smoke_maven//:io_grpc_grpc_stub",
+        "@smoke_maven//:io_quarkus_quarkus_grpc",
+        "@smoke_maven//:io_quarkus_quarkus_grpc_api",
+        "@smoke_maven//:io_quarkus_quarkus_grpc_stubs",
+        "@smoke_maven//:io_quarkus_quarkus_rest",
+        "@smoke_maven//:io_smallrye_reactive_mutiny",
+        "@smoke_maven//:jakarta_annotation_jakarta_annotation_api",
+        "@smoke_maven//:jakarta_ws_rs_jakarta_ws_rs_api",
     ],
 )
 
@@ -200,13 +200,13 @@ quarkus_java_library(
     visibility = ["//big:__pkg__"],
     deps = [
         ":lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:io_rest_assured_rest_assured",
-        "@maven//:org_hamcrest_hamcrest",
-        "@maven//:org_junit_jupiter_junit_jupiter",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_console_standalone",
-        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:io_rest_assured_rest_assured",
+        "@smoke_maven//:org_hamcrest_hamcrest",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:org_junit_platform_junit_platform_console_standalone",
+        "@smoke_maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
 
@@ -225,10 +225,10 @@ java_library(
     name = "custom_main_lib",
     srcs = glob(["src/quarkusmain/main/java/**/*.java"]),
     deps = [
-        "@maven//:io_quarkus_quarkus_arc",
-        "@maven//:io_quarkus_quarkus_core",
-        "@maven//:io_quarkus_quarkus_rest",
-        "@maven//:jakarta_ws_rs_jakarta_ws_rs_api",
+        "@smoke_maven//:io_quarkus_quarkus_arc",
+        "@smoke_maven//:io_quarkus_quarkus_core",
+        "@smoke_maven//:io_quarkus_quarkus_rest",
+        "@smoke_maven//:jakarta_ws_rs_jakarta_ws_rs_api",
     ],
 )
 
@@ -237,13 +237,13 @@ quarkus_test(
     srcs = ["src/quarkusmain/test/java/smoke/CustomMainTest.java"],
     deps = [
         ":custom_main_lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:io_rest_assured_rest_assured",
-        "@maven//:org_hamcrest_hamcrest",
-        "@maven//:org_junit_jupiter_junit_jupiter",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_console_standalone",
-        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:io_rest_assured_rest_assured",
+        "@smoke_maven//:org_hamcrest_hamcrest",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:org_junit_platform_junit_platform_console_standalone",
+        "@smoke_maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
 
@@ -296,13 +296,13 @@ quarkus_test(
     srcs = ["src/application-properties-test/java/smoke/ApplicationPropertiesSmokeExtTest.java"],
     deps = [
         ":lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:io_rest_assured_rest_assured",
-        "@maven//:org_hamcrest_hamcrest",
-        "@maven//:org_junit_jupiter_junit_jupiter",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_console_standalone",
-        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:io_rest_assured_rest_assured",
+        "@smoke_maven//:org_hamcrest_hamcrest",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:org_junit_platform_junit_platform_console_standalone",
+        "@smoke_maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
 
@@ -316,12 +316,12 @@ quarkus_test(
         ":grpc_lib",
         ":lib",
         "//contracts",
-        "@maven//:com_google_protobuf_protobuf_java",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:org_junit_jupiter_junit_jupiter",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_console_standalone",
-        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@smoke_maven//:com_google_protobuf_protobuf_java",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:org_junit_platform_junit_platform_console_standalone",
+        "@smoke_maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
 
@@ -429,7 +429,7 @@ sh_test(
 quarkus_java_library(
     name = "no_output_codegen",
     codegen = True,
-    deps = ["@maven//:io_quarkus_quarkus_rest"],
+    deps = ["@smoke_maven//:io_quarkus_quarkus_rest"],
 )
 
 # A local CodeGenProvider may be discovered from exports or runtime_deps, not
@@ -480,16 +480,16 @@ quarkus_java_library(
     },
     deps = [
         ":proto_dependency",
-        "@maven//:com_google_guava_guava",
-        "@maven//:com_google_protobuf_protobuf_java",
-        "@maven//:io_grpc_grpc_api",
-        "@maven//:io_grpc_grpc_protobuf",
-        "@maven//:io_grpc_grpc_stub",
-        "@maven//:io_quarkus_quarkus_grpc",
-        "@maven//:io_quarkus_quarkus_grpc_api",
-        "@maven//:io_quarkus_quarkus_grpc_stubs",
-        "@maven//:io_smallrye_reactive_mutiny",
-        "@maven//:jakarta_annotation_jakarta_annotation_api",
+        "@smoke_maven//:com_google_guava_guava",
+        "@smoke_maven//:com_google_protobuf_protobuf_java",
+        "@smoke_maven//:io_grpc_grpc_api",
+        "@smoke_maven//:io_grpc_grpc_protobuf",
+        "@smoke_maven//:io_grpc_grpc_stub",
+        "@smoke_maven//:io_quarkus_quarkus_grpc",
+        "@smoke_maven//:io_quarkus_quarkus_grpc_api",
+        "@smoke_maven//:io_quarkus_quarkus_grpc_stubs",
+        "@smoke_maven//:io_smallrye_reactive_mutiny",
+        "@smoke_maven//:jakarta_annotation_jakarta_annotation_api",
     ],
 )
 
@@ -521,7 +521,7 @@ java_library(
     srcs = ["src/conditional/java/smoke/ConditionalMarker.java"],
     deps = [
         ":lib",
-        "@maven//:io_quarkus_quarkus_kotlin",
+        "@smoke_maven//:io_quarkus_quarkus_kotlin",
     ],
 )
 
@@ -640,11 +640,11 @@ java_library(
     srcs = ["src/test/java/smoke/EmptyTest.java"],
     deps = [
         ":lib",
-        "@maven//:io_quarkus_quarkus_junit",
-        "@maven//:org_junit_jupiter_junit_jupiter",
-        "@maven//:org_junit_jupiter_junit_jupiter_api",
-        "@maven//:org_junit_platform_junit_platform_console_standalone",
-        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@smoke_maven//:io_quarkus_quarkus_junit",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter",
+        "@smoke_maven//:org_junit_jupiter_junit_jupiter_api",
+        "@smoke_maven//:org_junit_platform_junit_platform_console_standalone",
+        "@smoke_maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
 

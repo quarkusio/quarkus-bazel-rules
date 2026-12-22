@@ -6,17 +6,17 @@ load("@rules_jvm_external//:defs.bzl", "java_export")
 package(default_visibility = ["//visibility:public"])
 
 RUNTIME_DEPS = [
-    "@maven//:io_quarkus_quarkus_arc",
-    "@maven//:io_quarkus_quarkus_core",
-    "@maven//:io_smallrye_config_smallrye_config_core",
-    "@maven//:jakarta_enterprise_jakarta_enterprise_cdi_api",
+    "@smoke_maven//:io_quarkus_quarkus_arc",
+    "@smoke_maven//:io_quarkus_quarkus_core",
+    "@smoke_maven//:io_smallrye_config_smallrye_config_core",
+    "@smoke_maven//:jakarta_enterprise_jakarta_enterprise_cdi_api",
 ]
 
 java_plugin(
     name = "quarkus_processor",
     generates_api = False,
     processor_class = "io.quarkus.annotation.processor.ExtensionAnnotationProcessor",
-    deps = ["@maven//:io_quarkus_quarkus_extension_processor"],
+    deps = ["@smoke_maven//:io_quarkus_quarkus_extension_processor"],
 )
 
 java_library(
