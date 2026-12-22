@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package acme.contracts;
+
+option java_multiple_files = true;
+option java_package = "org.acme.contracts";
+option go_package = "acme.org/contracts";
+
+service ItemService {
+  rpc GetItem(ItemId) returns (Item);
+}
+
+message ItemId {
+  string id = 1;
+}
+
+message Item {
+  string id = 1;
+  string name = 2;
+}
