@@ -41,9 +41,80 @@ if [ "$TEST_KIND" = "integration" ]; then
   fi
 fi
 
-MODEL_REAL=$(realpath "$MODEL_FILE")
-case "$MODEL_REAL" in
-  */bazel-out/*) MODEL_EXEC_ROOT="${MODEL_REAL%%/bazel-out/*}" ;;
+# The augmentation JVM resolves artifact paths recorded in the model file by
+# joining them against the current working directory, so we must `cd` into
+# a directory that behaves like a Bazel execroot (i.e. one where
+# `bazel-out/<config>/bin/...` bin-relative paths resolve to real build
+# outputs). Locally, all actions share one persistent execroot, so simply
+# truncating the model file's realpath at "/bazel-out/" happens to work.
+# Remotely (e.g. Buildbarn), each action gets an ephemeral sandbox that only
+# contains this action's declared inputs at their runfiles-relative paths, so
+# that heuristic points at a directory that doesn't contain the bin-relative
+# build outputs, causing a NoSuchFileException. Instead, synthesize a scratch
+# "exec root" out of symlinks that always point back into the runfiles tree,
+# which is guaranteed to contain everything this action declared as inputs in
+# both environments.
+#
+# Bazel places a test's runfiles directory as a sibling of the test binary
+# itself: bazel-out/<config>/bin/<pkg>/<target>.runfiles. So stripping the
+# model file's own package directory (a value we know exactly, via
+# %{model_file}'s short_path) off of dirname($RUNFILES_DIR) recovers
+# bazel-out/<config>/bin exactly - without any fragile guessing based on the
+# model file's resolved (runfiles-nested) real path.
+MODEL_SHORT_PATH="%{model_file}"
+MODEL_PKG_DIR=$(dirname "$MODEL_SHORT_PATH")
+RUNFILES_PARENT=$(dirname "$RUNFILES_DIR")
+if [ "$MODEL_PKG_DIR" = "." ]; then
+  BIN_DIR_ACTUAL="$RUNFILES_PARENT"
+else
+  BIN_DIR_ACTUAL="${RUNFILES_PARENT%/"$MODEL_PKG_DIR"}"
+fi
+
+# Main-repo bin-relative paths (e.g. bazel-out/<config>/bin/apps/...)
+# resolve to the corresponding package inside the runfiles tree; external-repo
+# bin-relative paths (bazel-out/<config>/bin/external/<repo>/...) and
+# external-repo *source* paths (external/<repo>/..., with no bazel-out prefix
+# at all) both resolve via the runfiles root, which contains every external
+# repo's runfiles alongside the main workspace's.
+_populate_bin_dir() {
+  local bin_dir="$1"
+  mkdir -p "$bin_dir"
+  for entry in "$WORKSPACE_DIR"/*/; do
+    local entry_name
+    entry_name=$(basename "$entry")
+    ln -s "$WORKSPACE_DIR/$entry_name" "$bin_dir/$entry_name"
+  done
+  ln -s "$RUNFILES_DIR" "$bin_dir/external"
+}
+
+case "$BIN_DIR_ACTUAL" in
+  */bazel-out/*)
+    CONFIG_BIN="${BIN_DIR_ACTUAL#*/bazel-out/}"
+    MODEL_EXEC_ROOT=$(mktemp -d)
+    _populate_bin_dir "$MODEL_EXEC_ROOT/bazel-out/$CONFIG_BIN"
+    ln -s "$RUNFILES_DIR" "$MODEL_EXEC_ROOT/external"
+
+    # Starlark transitions applied to some of the test's inputs (e.g.
+    # rules_quarkus' own disable_coverage_transition, forced onto a test's
+    # `deps` so instrumentation never leaks into the artifacts Quarkus
+    # augments) build those inputs under a *different*
+    # bazel-out/<config>/bin directory than the test binary's own runfiles
+    # live under - Bazel disambiguates the split config by appending a
+    # "-ST-<hash>" suffix to its directory name. The model file records each
+    # artifact's path using whichever config actually produced it, so a
+    # transitioned dependency's recorded path won't be under $CONFIG_BIN
+    # above, even though every declared input - regardless of which config
+    # produced it - still lands in this same runfiles tree (Bazel collapses
+    # away config-specific bin/ prefixes when staging runfiles). So just
+    # synthesize a matching bazel-out/<config>/bin directory for every config
+    # actually referenced anywhere in the model file, each pointing at the
+    # same runfiles-backed package layout.
+    while IFS= read -r other_config_bin; do
+      if [ -n "$other_config_bin" ] && [ "$other_config_bin/bin" != "$CONFIG_BIN" ]; then
+        _populate_bin_dir "$MODEL_EXEC_ROOT/bazel-out/$other_config_bin/bin"
+      fi
+    done < <(grep -oE 'bazel-out/[^/"]+/bin' "$MODEL_FILE" | sed -E 's#^bazel-out/##; s#/bin$##' | sort -u)
+    ;;
   *) MODEL_EXEC_ROOT="$WORKSPACE_DIR" ;;
 esac
 
