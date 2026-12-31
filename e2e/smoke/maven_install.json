@@ -14,6 +14,7 @@
     "io.quarkus:quarkus-grpc": -1801686062,
     "io.quarkus:quarkus-junit": 2128431754,
     "io.quarkus:quarkus-kotlin": 96875343,
+    "io.quarkus:quarkus-kubernetes": 1852028074,
     "io.quarkus:quarkus-rest": -2130687780,
     "io.rest-assured:rest-assured": -15798287,
     "jakarta.enterprise:jakarta.enterprise.cdi-api": 1357253921,
@@ -98,6 +99,7 @@
     "io.quarkus:quarkus-builder": 373117162,
     "io.quarkus:quarkus-class-change-agent": -1416403509,
     "io.quarkus:quarkus-classloader-commons": -1470974756,
+    "io.quarkus:quarkus-container-image": 779311530,
     "io.quarkus:quarkus-core": -799439833,
     "io.quarkus:quarkus-core-deployment": 575229087,
     "io.quarkus:quarkus-credentials": 1020927409,
@@ -117,6 +119,8 @@
     "io.quarkus:quarkus-junit-common": -1939085650,
     "io.quarkus:quarkus-junit-config": -1784597233,
     "io.quarkus:quarkus-kotlin": 1892374040,
+    "io.quarkus:quarkus-kubernetes": 202342793,
+    "io.quarkus:quarkus-kubernetes-client-internal": 1469131403,
     "io.quarkus:quarkus-modular-spi": -1760903431,
     "io.quarkus:quarkus-mutiny": 298486509,
     "io.quarkus:quarkus-netty": -1056853035,
@@ -763,6 +767,12 @@
       },
       "version": "4.0.2.1"
     },
+    "io.quarkus:quarkus-container-image": {
+      "shasums": {
+        "jar": "c0238ddad4c0ed031659053ee7a98b96575599681feb97da26af519c432655e8"
+      },
+      "version": "4.0.2.1"
+    },
     "io.quarkus:quarkus-core": {
       "shasums": {
         "jar": "178e244fd62a5e21eb92fa16cd31b5663689e40f9e08ee5784f6045c4f9f9adc"
@@ -874,6 +884,18 @@
     "io.quarkus:quarkus-kotlin": {
       "shasums": {
         "jar": "fe6abf41473ef972f41852cbf2acf60bb7b99330efe53f0d3910c8dcce7ca7c9"
+      },
+      "version": "4.0.2.1"
+    },
+    "io.quarkus:quarkus-kubernetes": {
+      "shasums": {
+        "jar": "e0b47b93cd467473eb98dad006cab4a1b4f222ceb8bfaf861d5fbef4178685f0"
+      },
+      "version": "4.0.2.1"
+    },
+    "io.quarkus:quarkus-kubernetes-client-internal": {
+      "shasums": {
+        "jar": "5a5103d9e89d1e2d29129acf442ef4425ef19e2768fa11ab421b7e15ceb1689f"
       },
       "version": "4.0.2.1"
     },
@@ -2355,6 +2377,9 @@
       "org.jboss.threads:jboss-threads",
       "org.wildfly.common:wildfly-common"
     ],
+    "io.quarkus:quarkus-container-image": [
+      "io.quarkus:quarkus-core"
+    ],
     "io.quarkus:quarkus-core": [
       "io.quarkus:quarkus-bootstrap-runner",
       "io.quarkus:quarkus-development-mode-spi",
@@ -2500,6 +2525,14 @@
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
       "org.jetbrains.kotlinx:kotlinx-coroutines-jdk8",
       "org.jetbrains:annotations"
+    ],
+    "io.quarkus:quarkus-kubernetes": [
+      "io.quarkus:quarkus-container-image",
+      "io.quarkus:quarkus-kubernetes-client-internal"
+    ],
+    "io.quarkus:quarkus-kubernetes-client-internal": [
+      "io.quarkus:quarkus-arc",
+      "io.quarkus:quarkus-tls-registry"
     ],
     "io.quarkus:quarkus-modular-spi": [
       "io.quarkus:quarkus-bootstrap-app-model",
@@ -4099,6 +4132,9 @@
     ],
     "io.quarkus:quarkus-junit-config": [
       "io.quarkus.test.config"
+    ],
+    "io.quarkus:quarkus-kubernetes-client-internal": [
+      "io.quarkus.kubernetes.client.runtime.internal"
     ],
     "io.quarkus:quarkus-modular-spi": [
       "io.quarkus.modular.spi",
@@ -6035,6 +6071,7 @@
       "io.quarkus:quarkus-builder",
       "io.quarkus:quarkus-class-change-agent",
       "io.quarkus:quarkus-classloader-commons",
+      "io.quarkus:quarkus-container-image",
       "io.quarkus:quarkus-core",
       "io.quarkus:quarkus-core-deployment",
       "io.quarkus:quarkus-credentials",
@@ -6054,6 +6091,8 @@
       "io.quarkus:quarkus-junit-common",
       "io.quarkus:quarkus-junit-config",
       "io.quarkus:quarkus-kotlin",
+      "io.quarkus:quarkus-kubernetes",
+      "io.quarkus:quarkus-kubernetes-client-internal",
       "io.quarkus:quarkus-modular-spi",
       "io.quarkus:quarkus-mutiny",
       "io.quarkus:quarkus-netty",
@@ -6432,6 +6471,11 @@
       ],
       "org.junit.platform.launcher.LauncherSessionListener": [
         "io.quarkus.test.config.ConfigLauncherSession"
+      ]
+    },
+    "io.quarkus:quarkus-kubernetes-client-internal": {
+      "io.fabric8.kubernetes.client.http.HttpClient$Factory": [
+        "io.quarkus.kubernetes.client.runtime.internal.QuarkusHttpClientFactory"
       ]
     },
     "io.quarkus:quarkus-rest": {

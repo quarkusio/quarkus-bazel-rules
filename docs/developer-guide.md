@@ -174,7 +174,7 @@ MAVEN_CENTRAL = "https://repo1.maven.org/maven2"
 2. Add a `maven.install(name = "maven_X_Y", ...)` block in `MODULE.bazel` with Quarkus deps pinned to the new patch version and `lock_file = "//:maven_install_X_Y.json"`
 3. Add `use_repo(maven, "maven_X_Y")` after the new `maven.install`
 4. Add `quarkifier_lib_X_Y`, `quarkifier_X_Y`, `quarkifier_test_X_Y`, and `pmd_test_X_Y` targets in `quarkifier/BUILD.bazel` using `@maven_X_Y` deps
-5. Create `src/main/resources_X_Y/quarkifier-version.properties` with the targeted `quarkus.version`. Java sources are shared and compiled against each minor; if a Quarkus API diverges, isolate it behind `ApplicationDatWriter`, `AppModelSerializerStrategy`, or `QuarkusModelVersionAdapter` before adding version-specific sources
+5. Create `src/main/resources_X_Y/quarkifier-version.properties` with the targeted `quarkus.version`. Java sources are shared and compiled against each minor; if a Quarkus API diverges, isolate it behind `AppModelSerializerStrategy` or `QuarkusModelVersionAdapter` before adding version-specific sources
 6. Pin the lock file: `REPIN=1 bazel run @maven_X_Y//:pin --lockfile_mode=off`
 7. Build and test: `bazel build //quarkifier:quarkifier_X_Y_deploy.jar && bazel test //quarkifier:quarkifier_test_X_Y`
 8. If Coursier cannot resolve the new platform (an upstream POM defect that Maven tolerates), add the coordinates to `COURSIER_EXCLUSIONS` for that minor and to the examples' `maven.install(excluded_artifacts = ...)`

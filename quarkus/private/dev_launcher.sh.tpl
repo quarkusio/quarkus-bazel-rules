@@ -89,6 +89,7 @@ if [ -f "$TEST_CLASSES_OUTPUT_DIRS_FILE" ]; then
     TEST_CLASSES_OUTPUT_DIRS=$(cat "$TEST_CLASSES_OUTPUT_DIRS_FILE")
 fi
 TEST_JVM_FLAGS=(%{test_jvm_flags})
+JVM_FLAGS=(%{jvm_flags})
 
 # Create temp dirs with unique prefixes for security
 OUTPUT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/quarkus_dev_output_XXXXXX")
@@ -288,6 +289,9 @@ _JAVA_ARGFILE=$(mktemp "${OUTPUT_DIR}/quarkus_dev_args_XXXXXX")
     echo "--resources"
     _q "$RESOURCES_VALUE"
   fi
+  for flag in ${JVM_FLAGS[@]+"${JVM_FLAGS[@]}"}; do
+    _q "--jvm-arg=$flag"
+  done
   for arg in ${HOT_RELOAD_ARGS[@]+"${HOT_RELOAD_ARGS[@]}"}; do
     _q "$arg"
   done

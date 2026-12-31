@@ -2,8 +2,6 @@ package io.quarkus.quarkifier.augmentation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import io.quarkus.bootstrap.model.ApplicationModelBuilder;
-import io.quarkus.maven.dependency.ResolvedDependencyBuilder;
 import io.quarkus.quarkifier.AugmentationException;
 import io.quarkus.quarkifier.AugmentationMode;
 import io.quarkus.quarkifier.JarPackageType;
@@ -296,65 +294,6 @@ class AugmentationExecutorBugConditionTest {
 
     assertEquals(input.localAppJars(), result.localAppJars());
     assertEquals(input.runtimeJars(), result.runtimeJars());
-  }
-
-  /**
-   * Activated conditional dependencies are model-selected action inputs, not members of Bazel's
-   * public Java classpath. Production packaging must therefore add their resolved runtime jars from
-   * the explicit ApplicationModel.
-   */
-  @Test
-  void effectiveRuntimeJars_addsModelSelectedConditionalJar() {
-    Path ordinaryRuntimeJar = Path.of("external/maven/org/example/ordinary/1.0/ordinary-1.0.jar");
-    Path conditionalRuntimeJar =
-        Path.of("conditional/jars/org/example/conditional/1.0/conditional-1.0.jar");
-    Path deploymentOnlyJar =
-        Path.of(
-            "conditional/jars/org/example/conditional-deployment/1.0/conditional-deployment-1.0.jar");
-
-    var modelBuilder = new ApplicationModelBuilder();
-    modelBuilder.setAppArtifact(
-        ResolvedDependencyBuilder.newInstance()
-            .setGroupId("com.example")
-            .setArtifactId("app")
-            .setVersion("1.0")
-            .setType("jar")
-            .setRuntimeCp()
-            .setDeploymentCp());
-    modelBuilder.addDependency(
-        ResolvedDependencyBuilder.newInstance()
-            .setGroupId("org.example")
-            .setArtifactId("ordinary")
-            .setVersion("1.0")
-            .setType("jar")
-            .setResolvedPath(ordinaryRuntimeJar)
-            .setRuntimeCp()
-            .setDeploymentCp());
-    modelBuilder.addDependency(
-        ResolvedDependencyBuilder.newInstance()
-            .setGroupId("org.example")
-            .setArtifactId("conditional")
-            .setVersion("1.0")
-            .setType("jar")
-            .setResolvedPath(conditionalRuntimeJar)
-            .setRuntimeCp()
-            .setDeploymentCp());
-    modelBuilder.addDependency(
-        ResolvedDependencyBuilder.newInstance()
-            .setGroupId("org.example")
-            .setArtifactId("conditional-deployment")
-            .setVersion("1.0")
-            .setType("jar")
-            .setResolvedPath(deploymentOnlyJar)
-            .setDeploymentCp());
-
-    var partition =
-        new AugmentationExecutor.ClasspathPartition(
-            List.of(Path.of("app.jar")), List.of(ordinaryRuntimeJar));
-
-    assertEquals(
-        List.of(ordinaryRuntimeJar, conditionalRuntimeJar),
-        RuntimeJarSelector.select(partition, modelBuilder.build()));
   }
 
   // ---- Helper ----

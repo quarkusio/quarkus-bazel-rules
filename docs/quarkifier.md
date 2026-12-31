@@ -37,6 +37,7 @@ java -jar quarkifier_<minor>_deploy.jar \
   [--watched-input <path>]... \
   [--watched-test-input <path>]... \
   [--watched-build-file <path>]... \
+  [--jvm-arg <flag>]... \
   [--test-jvm-arg <flag>]... \
   [--bazel-targets <label,label,...>] \
   [--classes-output-dirs <dir,dir,...>] \
@@ -62,7 +63,7 @@ java -jar quarkifier_<minor>_deploy.jar \
 | `--core-deployment-classpath` | No | `[]` | Colon-separated list of core deployment jars (dev mode only) |
 | `--core-deployment-classpath-file` | No | — | File containing the core deployment classpath |
 | `--output-dir` | Yes | — | Directory where the selected package is written |
-| `--resources` | No | `[]` | Comma-separated list of resource file paths |
+| `--resources` | No | `[]` | Comma-separated list of resource paths; only valid in interactive modes, because packages take resources from the application jar |
 | `--mode` | No | `normal` | Augmentation mode: `normal`, `test`, `dev`, `continuous-test`, or `native` |
 | `--package-type` | No | `fast-jar` | JVM package layout; `uber-jar`, `mutable-jar`, `legacy-jar`, and `aot-jar` require `--mode normal` |
 | `--app-name` | No | `null` | Application name for Quarkus startup banner |
@@ -76,6 +77,7 @@ java -jar quarkifier_<minor>_deploy.jar \
 | `--watched-input` | No | `[]` | Repeatable exact declared input watched in `dev` or `continuous-test` mode |
 | `--watched-test-input` | No | `[]` | Repeatable exact input only the continuous-test graph declares |
 | `--watched-build-file` | No | `[]` | Repeatable BUILD file whose change requires restarting the interactive session |
+| `--jvm-arg` | No | `[]` | Repeatable JVM flag for the dev-mode application; use `--jvm-arg=-Dkey=value` |
 | `--test-jvm-arg` | No | `[]` | Repeatable JVM flag for Dev UI or console continuous testing; use `--test-jvm-arg=-Dkey=value` |
 | `--bazel-targets` | No | `[]` | Comma-separated Bazel targets to rebuild on source changes |
 | `--classes-output-dirs` | No | `[]` | Comma-separated bazel-bin output directories containing .class files |
@@ -153,10 +155,10 @@ io.quarkus.quarkifier
 │   ├── ExplicitApplicationModelBuilder  Builds from validated v1 facts
 │   └── transport/                  Strict schema, assembler, validator, writer
 │
-├── augmentation/                   Augmentation execution and post-processing
+├── augmentation/                   Augmentation execution
 │   ├── AugmentationExecutor        Orchestrates bootstrap + augmentation
-│   ├── FastJarAssembler            Post-processes output into runnable Fast_Jar
-│   └── ApplicationDatWriter        Seam over SerializedApplication.write(), whose signature varies by minor
+│   ├── MavenJarNames               Presents stamped jars under their Maven file names
+│   └── NativeSourcesAssembler      Validates and relocates native-sources output
 │
 ├── dev/                            Dev mode
 │   ├── DevModeLauncher             Builds DevModeContext, launches subprocess
@@ -195,6 +197,7 @@ public record QuarkifierConfig(
     Map<String, String> buildProperties,
     Path applicationModel,
     List<Path> watchedInputs,
+    List<String> jvmArgs,
     ContinuousTesting continuousTesting  // null unless continuous testing is configured
 ) {
   public record ContinuousTesting(
@@ -257,7 +260,7 @@ coordinates; no `-deployment` name guess or orphan adoption occurs.
 
 `AugmentationExecutor.execute()` orchestrates the build. Its behavior depends on the mode:
 
-- **NORMAL/NATIVE**: Uses `ExplicitApplicationModelBuilder`, runs `QuarkusBootstrap` augmentation in-process, then performs lifecycle-specific assembly. Normal mode passes the selected JVM package type through to Quarkus; only Fast JAR needs rules_quarkus-specific post-processing.
+- **NORMAL/NATIVE**: Uses `ExplicitApplicationModelBuilder`, runs `QuarkusBootstrap` augmentation in-process, and validates the output. Normal mode passes the selected JVM package type through to Quarkus and uses the package as written; native mode relocates `native-image.args`.
 - **TEST**: Serializes the same explicit model for `QuarkusTestExtension`
 - **DEV**: Delegates to `DevModeLauncher` (see [Dev Mode](dev-mode.md))
 
@@ -299,29 +302,24 @@ every layout so Bazel launchers and integration tests never need to discover a
 configurable runner suffix. Fast, mutable, and AOT layouts place it under
 `quarkus-app/`; Uber and legacy place it at the output root.
 
-## Post-Processing (FastJarAssembler)
+## Jar names
 
-After Quarkus augmentation produces raw output, `FastJarAssembler.assemble()` runs four steps to normalize it into a complete Fast_Jar:
+Quarkus names every packaged library `<groupId>.<file name>`. `rules_jvm_external`
+stamps jars into `processed_<file name>`, so `MavenJarNames` links them under
+their Maven names before augmentation. The links live next to the output
+directory, in `<output-dir>.jars`, and are not a declared output.
 
-### assembleLibDirectories
+The package itself is never modified afterwards. Quarkus alone decides what goes
+into `lib/boot` and `lib/main`, writes `quarkus-application.dat`, and creates the
+runner manifest. An AOT archive that Quarkus generates therefore matches the jars
+that ship with it.
 
-Classifies runtime jars into `lib/boot/` (parent-first for LogManager) vs `lib/main/`:
-- Clears jars placed by Quarkus augmentation (which use raw classpath filenames with `processed_` prefixes)
-- Copies jars with clean Maven-convention names (`groupId.artifactId-version.jar`)
-- Deduplicates by `artifactId:version`
-- Excludes `quarkus-ide-launcher` (IDE/dev-mode helper that shades Maven/Gradle resolver classes)
+## Kubernetes manifests
 
-### assembleResourcesJar
-
-Creates `app/resources.jar` from user resource files (e.g., `application.properties`). Each resource is added with just its filename as the entry name.
-
-### regenerateApplicationDat
-
-Regenerates `quarkus/quarkus-application.dat` with correct relative paths. Jars in `lib/boot/` are registered as parent-first. This serialized metadata is read by the `RunnerClassLoader` at startup.
-
-### fixRunnerManifest
-
-Rewrites the `quarkus-run.jar` manifest to include boot jars in the `Class-Path` attribute. This allows `java -jar quarkus-run.jar` to find the bootstrap jars.
+When the application uses `quarkus-kubernetes`, the Quarkifier adds an empty
+`BUILD` file to the output directory during augmentation. Dekorate, the manifest
+generator, looks for a build file to recognize a project and otherwise skips the
+manifests. Native augmentation does not generate manifests.
 
 ## MavenCoordinateParser
 

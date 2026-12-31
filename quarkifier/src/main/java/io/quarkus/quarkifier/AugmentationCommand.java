@@ -171,6 +171,9 @@ public final class AugmentationCommand implements Callable<Integer> {
       description = "BUILD file whose change requires restarting the interactive session.")
   private List<Path> watchedBuildFiles;
 
+  @Option(names = "--jvm-arg", description = "JVM flag for the dev-mode application process.")
+  private List<String> jvmArgs;
+
   @Option(names = "--test-jvm-arg", description = "JVM flag for Dev UI or console testing.")
   private List<String> testJvmArgs;
 
@@ -251,6 +254,16 @@ public final class AugmentationCommand implements Callable<Integer> {
           "--build-properties-file is not supported in TEST mode; pass test augmentation"
               + " properties to the test JVM");
     }
+    boolean interactive =
+        resolvedMode == AugmentationMode.DEV || resolvedMode == AugmentationMode.CONTINUOUS_TEST;
+    if (!interactive && !orEmpty(resources).isEmpty()) {
+      throw parameterException(
+          "--resources is only supported in interactive modes; package resources in the"
+              + " application jar");
+    }
+    if (resolvedMode != AugmentationMode.DEV && !orEmpty(jvmArgs).isEmpty()) {
+      throw parameterException("--jvm-arg is only supported in dev mode");
+    }
     Map<String, String> resolvedBuildProperties = resolveBuildProperties(buildPropertiesFile);
 
     if (resolvedAppCp.isEmpty()) {
@@ -289,6 +302,7 @@ public final class AugmentationCommand implements Callable<Integer> {
         resolvedBuildProperties,
         applicationModel,
         resolvedWatchedInputs,
+        orEmpty(jvmArgs),
         continuousTesting);
   }
 

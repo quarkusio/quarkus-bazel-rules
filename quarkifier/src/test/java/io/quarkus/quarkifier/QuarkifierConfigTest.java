@@ -327,7 +327,34 @@ class QuarkifierConfigTest {
         config.buildProperties(),
         config.applicationModel(),
         config.watchedInputs(),
+        config.jvmArgs(),
         continuousTesting);
+  }
+
+  @Test
+  void childJvmArgs_putsTestFlagsAfterApplicationFlags() {
+    var config =
+        parse(
+            "--application-classpath=a.jar",
+            "--output-dir=/out",
+            "--mode=dev",
+            "--jvm-arg=-Da=b,c d",
+            "--jvm-arg=-Dkey=app",
+            "--test-jvm-arg=-Dkey=test",
+            "--test-application-model=test-model.json",
+            "--test-classes-dir=/tmp/test-classes");
+
+    assertEquals(List.of("-Da=b,c d", "-Dkey=app", "-Dkey=test"), config.childJvmArgs());
+  }
+
+  @Test
+  void parse_rejectsDevOnlyOptionsInNormalMode() {
+    for (String option : List.of("--jvm-arg=-Xmx1g", "--resources=application.properties")) {
+      assertThrows(
+          CommandLine.ParameterException.class,
+          () -> parse("--application-classpath", "a.jar", "--output-dir", "/out", option),
+          option);
+    }
   }
 
   @Test

@@ -22,7 +22,10 @@ def _runtime_catalog_v3_test_impl(ctx):
             "z.group:z-artifact:8.0": "z.group:z-artifact:9.8.7",
         },
         "dependencies": {
-            "a.group:a-artifact:jar:tests": ["z.group:z-artifact"],
+            "a.group:a-artifact:jar:tests": [
+                "c.group:classified:jar:classes",
+                "z.group:z-artifact",
+            ],
             "c.group:classified:jar:classes": [],
             "parent.group:parent": [
                 "m.group:multi",
@@ -48,7 +51,11 @@ def _runtime_catalog_v3_test_impl(ctx):
     asserts.equals(env, "a_group_a_artifact_tests", catalog["nodes"][0]["targetName"])
     asserts.equals(env, "tests", catalog["nodes"][0]["coordinates"]["classifier"])
     asserts.equals(env, "jar", catalog["nodes"][0]["coordinates"]["type"])
-    asserts.equals(env, ["z.group:z-artifact"], catalog["nodes"][0]["dependencies"])
+    asserts.equals(
+        env,
+        ["c.group:classified:jar:classes", "z.group:z-artifact"],
+        catalog["nodes"][0]["dependencies"],
+    )
     asserts.equals(env, "c.group:classified:jar:classes", catalog["nodes"][1]["coordinateKey"])
     asserts.equals(env, "classes", catalog["nodes"][1]["coordinates"]["classifier"])
     asserts.equals(env, "m.group:multi", catalog["nodes"][2]["coordinateKey"])
@@ -82,6 +89,8 @@ def _runtime_catalog_v3_test_impl(ctx):
         ],
         "version": "0.1.0",
     })
+
+    # The report has no edge to z-artifact, so the lock's edge is not kept.
     asserts.equals(
         env,
         ["c.group:classified:jar:classes"],
@@ -220,6 +229,55 @@ def _relocated_runtime_dependency_closure_test_impl(ctx):
     return unittest.end(env)
 
 relocated_runtime_dependency_closure_test = unittest.make(_relocated_runtime_dependency_closure_test_impl)
+
+def _runtime_catalog_edges_test_impl(ctx):
+    env = unittest.begin(ctx)
+    lock = {
+        "__INPUT_ARTIFACTS_HASH": {"g:extension": 1, "g:other": 2},
+        "artifacts": {
+            "g:excluded": {"shasums": {"jar": "x"}, "version": "1"},
+            "g:extension": {"shasums": {"jar": "e"}, "version": "1"},
+            "g:library": {"shasums": {"jar": "l"}, "version": "1"},
+            "g:other": {"shasums": {"jar": "o"}, "version": "1"},
+            "g:typed": {"shasums": {"jar": "t"}, "version": "1"},
+        },
+        "dependencies": {
+            "g:extension": ["g:library"],
+            "g:library": ["g:typed"],
+            "g:other": ["g:excluded"],
+            "g:typed": ["g:other"],
+        },
+        "packages": {},
+        "version": "3",
+    }
+    resolver_report = {
+        "conflict_resolution": {},
+        "dependencies": [
+            {"coord": "g:extension:1", "directDependencies": ["g:library:1"]},
+            # g:extension excludes g:excluded from g:library, but the raw report
+            # still lists it. g:other keeps g:excluded in the lock.
+            {"coord": "g:library:1", "directDependencies": ["g:excluded:1", "g:typed:jar:1"]},
+            {"coord": "g:typed:jar:1", "directDependencies": ["g:other:1"]},
+            {"coord": "g:other:1", "directDependencies": ["g:excluded:1"]},
+            {"coord": "g:excluded:1", "directDependencies": []},
+        ],
+        "version": "0.1.0",
+    }
+
+    edges = {
+        node["coordinateKey"]: node["dependencies"]
+        for node in runtime_catalog_for_test(lock, resolver_report)["nodes"]
+    }
+
+    # The excluded edge is dropped only where the exclusion applies.
+    asserts.equals(env, ["g:typed"], edges["g:library"])
+    asserts.equals(env, ["g:excluded"], edges["g:other"])
+
+    # A node reported with an explicit default type keeps its own edges.
+    asserts.equals(env, ["g:other"], edges["g:typed"])
+    return unittest.end(env)
+
+runtime_catalog_edges_test = unittest.make(_runtime_catalog_edges_test_impl)
 
 def _runtime_discovery_artifacts_test_impl(ctx):
     env = unittest.begin(ctx)
@@ -586,6 +644,7 @@ def model_catalogs_test_suite():
         runtime_catalog_ignores_non_artifact_inputs_test,
         relocated_runtime_root_test,
         relocated_runtime_dependency_closure_test,
+        runtime_catalog_edges_test,
         runtime_discovery_artifacts_test,
         coursier_artifact_test,
         dev_mode_artifacts_test,

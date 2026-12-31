@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.Callable;
@@ -28,6 +29,18 @@ public final class BuildProperties {
   public static final String DEFAULT_BUILDER_IMAGE =
       "quay.io/quarkus/ubi9-quarkus-mandrel-builder-image:jdk-25"
           + "@sha256:5f1a539d126a690fcc1212b8a59c39de454a7e768a8519979bc71bc737344384";
+
+  /**
+   * Native settings that Quarkus applies while it runs native-image itself. Bazel runs native-image
+   * in a separate action, so Quarkus never gets to use them.
+   */
+  private static final List<String> UNSUPPORTED_NATIVE_PREFIXES =
+      List.of(
+          "quarkus.native.agent-configuration-apply",
+          "quarkus.native.compression.",
+          "quarkus.native.container-runtime-options",
+          "quarkus.native.pie",
+          "quarkus.native.reuse-existing");
 
   private BuildProperties() {}
 
@@ -141,9 +154,22 @@ public final class BuildProperties {
    * @param declaredProperties the declared hermetic build configuration
    * @param mainClass the fully-qualified main class name, or {@code null} to omit the property
    * @param builderImage the native builder image, or {@code null} to use the default
+   * @throws IllegalArgumentException if a declared property would have no effect
    */
   public static Properties nativeSourcesOnly(
       Map<String, String> declaredProperties, String mainClass, String builderImage) {
+    List<String> ignored =
+        declaredProperties.keySet().stream()
+            .filter(name -> UNSUPPORTED_NATIVE_PREFIXES.stream().anyMatch(name::startsWith))
+            .sorted()
+            .toList();
+    if (!ignored.isEmpty()) {
+      throw new IllegalArgumentException(
+          "build_properties has no effect on Bazel native builds for: "
+              + String.join(", ", ignored)
+              + ". Remove it, or pass native-image flags with"
+              + " quarkus.native.additional-build-args");
+    }
     var props = defaults(declaredProperties, mainClass, builderImage, JarPackageType.FAST_JAR);
     props.setProperty("quarkus.package.jar.add-runner-suffix", "true");
     props.setProperty("quarkus.native.enabled", "true");

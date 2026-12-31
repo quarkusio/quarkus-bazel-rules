@@ -5,11 +5,11 @@ import io.quarkus.bootstrap.app.AugmentResult;
 import io.quarkus.bootstrap.app.CuratedApplication;
 import io.quarkus.bootstrap.app.QuarkusBootstrap;
 import io.quarkus.bootstrap.model.ApplicationModel;
+import io.quarkus.bootstrap.util.IoUtils;
 import io.quarkus.paths.PathList;
 import io.quarkus.quarkifier.AugmentationException;
 import io.quarkus.quarkifier.AugmentationMode;
 import io.quarkus.quarkifier.BuildProperties;
-import io.quarkus.quarkifier.JarPackageType;
 import io.quarkus.quarkifier.QuarkifierConfig;
 import io.quarkus.quarkifier.QuarkifierVersionProvider;
 import io.quarkus.quarkifier.dev.DevModeLauncher;
@@ -24,11 +24,24 @@ import java.util.Properties;
 
 /**
  * Orchestrates Quarkus augmentation: builds the ApplicationModel, invokes the Quarkus build API,
- * selects the requested output layout, and post-processes Fast JAR output when necessary.
+ * and selects the requested output layout. JVM packages are used exactly as Quarkus writes them.
  *
  * <p>For DEV and CONTINUOUS_TEST modes, delegates entirely to {@link DevModeLauncher}.
  */
 public final class AugmentationExecutor {
+
+  /**
+   * Suffix of the directory that holds the renamed jar links, next to the output directory. The
+   * links stay in place when augmentation ends, because threads that Quarkus is still shutting down
+   * may load classes through them. Bazel discards the directory with the sandbox.
+   */
+  private static final String JAR_LINKS_SUFFIX = ".jars";
+
+  /**
+   * File that Dekorate, the manifest generator of the Quarkus Kubernetes extensions, looks for to
+   * recognize a Bazel project. Without it Quarkus silently skips the manifests.
+   */
+  private static final String PROJECT_MARKER = "BUILD";
 
   private AugmentationExecutor() {}
 
@@ -49,9 +62,9 @@ public final class AugmentationExecutor {
       }
 
       ClasspathPartition partition = LocalExtensionAppJars.reclassify(partitionClasspath(config));
-      LoadedApplicationModel loadedModel = buildModel(config);
+      Path jarLinks = outputDir.resolveSibling(outputDir.getFileName() + JAR_LINKS_SUFFIX);
+      LoadedApplicationModel loadedModel = buildModel(config, jarLinks);
       ApplicationModel appModel = loadedModel.applicationModel();
-      List<Path> effectiveRuntimeJars = RuntimeJarSelector.select(partition, appModel);
 
       switch (config.mode()) {
           // DEV: delegate to DevModeLauncher which starts IsolatedDevModeMain
@@ -70,10 +83,14 @@ public final class AugmentationExecutor {
           NativeSourcesAssembler.assemble(outputDir, appModel);
         }
         case NORMAL -> {
-          runAugmentation(config, partition.localAppJars(), appModel, outputDir);
-          if (config.packageType() == JarPackageType.FAST_JAR) {
-            FastJarAssembler.assemble(
-                outputDir, effectiveRuntimeJars, appModel, config.resources(), config.mainClass());
+          Path projectMarker = outputDir.resolve(PROJECT_MARKER);
+          try {
+            if (generatesKubernetesManifests(appModel)) {
+              Files.createFile(projectMarker);
+            }
+            runAugmentation(config, partition.localAppJars(), appModel, outputDir);
+          } finally {
+            Files.deleteIfExists(projectMarker);
           }
           config.packageType().validateOutput(outputDir);
         }
@@ -86,13 +103,28 @@ public final class AugmentationExecutor {
     }
   }
 
-  private static LoadedApplicationModel buildModel(QuarkifierConfig config) throws Exception {
+  /** The OpenShift, Minikube, and Kind extensions all depend on quarkus-kubernetes. */
+  private static boolean generatesKubernetesManifests(ApplicationModel appModel) {
+    return appModel.getRuntimeDependencies().stream()
+        .anyMatch(
+            dependency ->
+                "io.quarkus".equals(dependency.getGroupId())
+                    && "quarkus-kubernetes".equals(dependency.getArtifactId()));
+  }
+
+  private static LoadedApplicationModel buildModel(QuarkifierConfig config, Path jarLinks)
+      throws Exception {
     if (config.applicationModel() == null) {
       throw new AugmentationException("--application-model is required");
     }
     var explicitModel = BazelApplicationModelReader.read(config.applicationModel());
     validateModelCompatibility(config.mode(), explicitModel);
     config.packageType().validateCompatibility(config.mode());
+    if (config.mode() == AugmentationMode.NORMAL) {
+      // Links of an earlier run remain when the action is not sandboxed.
+      IoUtils.recursiveDelete(jarLinks);
+      explicitModel = MavenJarNames.link(explicitModel, jarLinks);
+    }
     return new LoadedApplicationModel(
         explicitModel, ExplicitApplicationModelBuilder.build(explicitModel));
   }

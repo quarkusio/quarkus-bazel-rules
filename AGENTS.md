@@ -36,8 +36,7 @@ Start with these documents for any non-trivial change:
 
 Then read the feature document matching the area being changed:
 
-- `docs/quarkifier.md` for CLI, model adaptation, augmentation, or Fast JAR
-  post-processing.
+- `docs/quarkifier.md` for CLI, model adaptation, augmentation, or packaging.
 - `docs/dev-mode.md` for hot reload, Dev UI, classloaders, lifecycle
   transitions, or watcher behavior.
 - `docs/code-generation.md` for `quarkus_codegen` or
@@ -119,9 +118,11 @@ Kotlin and Scala generation should fail clearly rather than being ignored.
 
 ### Preserve packaging and native-build guarantees
 
-Fast JAR post-processing must keep boot/main classification, stable Maven-style
-jar names, regenerated application metadata, and runner manifest classpaths in
-sync. All JVM layouts use a stable `quarkus-run.jar` path.
+Quarkus is the only writer of JVM packages. Do not rename, move, or rewrite jars
+after augmentation: that invalidates AOT archives and overrides Quarkus
+class-loading decisions. Fix inputs before augmentation instead, as
+`MavenJarNames` does for Maven-style jar names. All JVM layouts use a stable
+`quarkus-run.jar` path.
 
 Host native builds and container native builds are mutually exclusive.
 Container builder images should be pinned by digest because mutable tags are
