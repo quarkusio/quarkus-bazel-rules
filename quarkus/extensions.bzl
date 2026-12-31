@@ -140,6 +140,17 @@ def _resolved_coordinate_keys(artifact_key, artifact, dependency_coordinate_keys
     file_kind = shasums.keys()[0]
     return [artifact_key if file_kind == "jar" else artifact_key + ":jar:" + file_kind]
 
+def _report_identity(coordinate):
+    """Drops the default type from a Coursier report coordinate.
+
+    Coursier reports an artifact reached through an explicit `<type>jar</type>`
+    as G:A:jar:V, and as G:A:V otherwise. Both name the same artifact.
+    """
+    parts = coordinate.split(":")
+    if len(parts) == 4 and parts[2] == "jar":
+        return "{}:{}:{}".format(parts[0], parts[1], parts[3])
+    return coordinate
+
 def _runtime_catalog(lock_data, resolver_report = None):
     """Normalizes lock identities plus an optional Coursier-resolved Maven graph."""
     lock_version = str(lock_data.get("version", ""))
@@ -188,7 +199,10 @@ def _runtime_catalog(lock_data, resolver_report = None):
             fail("Invalid Coursier runtime report: 'dependencies' must be an array")
         report_to_key = {}
         nodes_by_key = {}
+        locked_edges = {}
         for node in nodes:
+            locked_edges[node["coordinateKey"]] = {key: True for key in node["dependencies"]}
+
             # The lock graph is intentionally not the fallback once a Maven
             # resolver report is present: nodes absent from the report were
             # pruned by Maven optionality/exclusions and must stay edge-less.
@@ -213,8 +227,7 @@ def _runtime_catalog(lock_data, resolver_report = None):
         for raw_node in raw_nodes:
             if type(raw_node) != "dict":
                 fail("Invalid Coursier runtime report: dependency entries must be objects")
-            coordinate = raw_node.get("coord", "")
-            coordinate_key = report_to_key.get(coordinate)
+            coordinate_key = report_to_key.get(_report_identity(raw_node.get("coord", "")))
             if not coordinate_key:
                 # The pinned rules_jvm_external graph is authoritative for explicit
                 # exclusions. Coursier resolves raw POM semantics and may therefore
@@ -231,8 +244,13 @@ def _runtime_catalog(lock_data, resolver_report = None):
             if type(node["optional"]) != "bool":
                 fail("Invalid Coursier runtime report: 'optional' must be a boolean")
             for dependency in raw_node.get("directDependencies", []):
-                dependency_key = report_to_key.get(dependency)
-                if dependency_key:
+                dependency_key = report_to_key.get(_report_identity(dependency))
+
+                # The report lists the raw POM dependencies of each artifact,
+                # including those a parent POM excludes. The lock has applied
+                # these <exclusions>, so an edge it lacks was excluded, even
+                # when the target is locked through another path.
+                if dependency_key and dependency_key in locked_edges[coordinate_key]:
                     resolved_edges[coordinate_key][dependency_key] = True
         for coordinate_key in resolved_edges:
             nodes_by_key[coordinate_key]["dependencies"] = sorted(resolved_edges[coordinate_key])
@@ -1636,6 +1654,15 @@ def quarkus_app(name, dev = True, dev_build_args = [], native = False, native_co
              "Use 'native' for host-based compilation (rules_graalvm) or " +
              "'native_container_build' for container-based compilation (Docker/Podman).")
 
+    # Common attributes govern the generated targets like the application itself.
+    # Otherwise `bazel build //...` would still build the native binary of an
+    # application tagged manual.
+    generated_kwargs = {{
+        key: kwargs[key]
+        for key in ("exec_compatible_with", "exec_properties", "tags", "target_compatible_with", "visibility")
+        if key in kwargs
+    }}
+
     quarkus_app_rule(
         name = name,
         build_properties = build_properties,
@@ -1673,7 +1700,7 @@ def quarkus_app(name, dev = True, dev_build_args = [], native = False, native_co
             platform_properties = _PLATFORM_PROPERTIES,
             runtime_catalog = _RUNTIME_CATALOG,
             testonly = True,
-            visibility = ["//visibility:private"],
+            **dict(generated_kwargs, visibility = ["//visibility:private"])
         )
 
     # Attrs shared by the secondary (_dev / _test / _native) targets.
@@ -1693,6 +1720,7 @@ def quarkus_app(name, dev = True, dev_build_args = [], native = False, native_co
         platform_properties = _PLATFORM_PROPERTIES,
         runtime_catalog = _RUNTIME_CATALOG,
         version = kwargs.get("version", ""),
+        **generated_kwargs
     )
     if dev:
         quarkus_dev_rule(
@@ -1700,6 +1728,7 @@ def quarkus_app(name, dev = True, dev_build_args = [], native = False, native_co
             build_args = dev_build_args,
             continuous_test = continuous_test_target,
             core_deployment_deps = _CORE_DEPLOYMENT_DEPS,
+            jvm_flags = kwargs.get("jvm_flags", []),
             testonly = bool(continuous_test_target) or kwargs.get("testonly", False),
             **common
         )
@@ -1715,11 +1744,13 @@ def quarkus_app(name, dev = True, dev_build_args = [], native = False, native_co
     if native:
         quarkus_native_app_rule(
             name = name + "_native",
+            testonly = kwargs.get("testonly", False),
             **common
         )
     if native_container_build:
         quarkus_native_container_app_rule(
             name = name + "_native",
+            testonly = kwargs.get("testonly", False),
             container_runtime = native_container_runtime,
             builder_image = native_builder_image,
             native_arch = select({{

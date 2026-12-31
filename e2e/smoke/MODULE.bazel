@@ -44,6 +44,8 @@ maven.install(
         "io.quarkus:quarkus-grpc:4.0.2.1",
         # Activates quarkus-rest's normal conditional quarkus-rest-kotlin dependency.
         "io.quarkus:quarkus-kotlin:4.0.2.1",
+        # Generates manifests that :packaging_test checks.
+        "io.quarkus:quarkus-kubernetes:4.0.2.1",
         # Custom-extension build deps (deployment modules + annotation processor)
         "io.quarkus:quarkus-arc-deployment:4.0.2.1",
         "io.quarkus:quarkus-core-deployment:4.0.2.1",

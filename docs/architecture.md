@@ -18,7 +18,7 @@
 | Explicit ApplicationModel | A Bazel aspect and resolver catalogs preserve graph/workspace facts before a version-specific Java adapter applies Quarkus semantics |
 | Deployment artifact auto-resolution via descriptors + Coursier | Module extension scans locked jars for exact `deployment-artifact` coordinates and resolves their transitive graph |
 | One generated repository from module extension | Keeps generated rules, the versioned Quarkifier, model catalogs, and copied deployment artifacts under `@quarkus` |
-| Post-processing of Fast_Jar output | Quarkus augmentation output uses raw classpath filenames; post-processing normalizes jar names, classifies boot vs main, and regenerates metadata |
+| Quarkus is the only writer of JVM packages | Jar names are fixed before augmentation, so class-loading decisions, metadata, and AOT archives stay exactly as Quarkus wrote them |
 
 ## Three-Layer Architecture
 
@@ -129,9 +129,8 @@ sequenceDiagram
     Quarkifier->>Quarkifier: 2. Read and validate explicit v1 model
     Quarkifier->>Quarkifier: 3. Check invocation mode and embedded tool version
     Quarkifier->>QuarkusAPI: 4. Adapt ApplicationModel, run augmentation
-    QuarkusAPI-->>Quarkifier: Raw Fast_Jar output
-    Quarkifier->>Quarkifier: 5. Post-process output
-    Quarkifier-->>quarkus_app_rule: Complete Fast_Jar directory
+    QuarkusAPI-->>Quarkifier: Complete package directory
+    Quarkifier-->>quarkus_app_rule: Package directory with a stable runner path
     quarkus_app_rule->>quarkus_app_rule: Generate launcher.sh
     quarkus_app_rule-->>Bazel: DefaultInfo + QuarkusAppInfo
 ```
@@ -147,7 +146,7 @@ The pipeline in brief:
 3. **Deployment resolution** → matches extensions to `-deployment` jars
 4. **Version checking** → warns on mismatches against expected Quarkus version
 5. **Augmentation** → builds `ApplicationModel`, runs `QuarkusBootstrap` → `AugmentAction`
-6. **Post-processing** → `assembleLibDirectories`, `assembleResourcesJar`, `regenerateApplicationDat`, `fixRunnerManifest`
+6. **Validation** → checks that Quarkus produced the runner of the selected layout
 
 For DEV mode, step 5 delegates to `DevModeLauncher` instead. See [Dev Mode](dev-mode.md).
 
@@ -158,12 +157,11 @@ output-dir/
 └── quarkus-app/
     ├── quarkus-run.jar                 # Thin launcher jar (manifest with Class-Path)
     ├── quarkus/
-    │   ├── quarkus-application.dat     # Serialized application metadata (regenerated)
+    │   ├── quarkus-application.dat     # Serialized application metadata
     │   ├── generated-bytecode.jar      # Augmentation-generated classes
     │   └── transformed-bytecode.jar    # Transformed application classes
     ├── app/
-    │   ├── *.jar                       # Application class jars
-    │   └── resources.jar               # User resources (application.properties, etc.)
+    │   └── *.jar                       # Application classes and resources
     └── lib/
         ├── main/
         │   └── *.jar                   # Runtime dependency jars (groupId.artifactId-version.jar)

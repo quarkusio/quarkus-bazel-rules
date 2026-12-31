@@ -44,8 +44,9 @@ The runtime catalog is deliberately hybrid:
 1. the rules_jvm_external lock is authoritative for selected versions, Bazel
    target names, artifact files, and explicit exclusions;
 2. Coursier supplies Maven graph semantics that the v3 lock flattens or loses;
-3. Coursier artifacts absent from the lock are discarded, so resolution cannot
-   undo an explicit Bazel exclusion;
+3. Coursier artifacts and edges absent from the lock are discarded, so
+   resolution cannot undo an explicit Bazel exclusion or a POM `<exclusion>`,
+   which the raw Coursier report ignores;
 4. Bazel relationships between two artifacts already retained by resolver
    reachability remain available, preserving path contexts that a flattened
    Coursier report can merge away;

@@ -243,6 +243,7 @@ def _write_dev_launcher(ctx, tool_jar, files, model_file, session, java_runtime,
             "%{classes_output_dirs_file}": files.classes_output_dirs.short_path,
             "%{core_deploy_cp_file}": files.core_deploy_cp.short_path,
             "%{java_home}": java_runtime.java_home_runfiles_path,
+            "%{jvm_flags}": " ".join([shell.quote(flag) for flag in ctx.attr.jvm_flags]),
             "%{local_app_jars_file}": files.local_app_jars.short_path,
             "%{main_class}": shell.quote(ctx.attr.main_class),
             "%{model_file}": model_file.short_path,
@@ -322,6 +323,9 @@ configuration used to `bazel run` this target — otherwise rebuilt classes land
 in a different bazel-out tree and the watcher syncs stale files. Flags
 containing commas are not supported.
 """,
+        ),
+        "jvm_flags": attr.string_list(
+            doc = "JVM flags for the dev-mode application, shared from the quarkus_app target.",
         ),
         "main_class": attr.string(
             doc = "Override main class, shared from the quarkus_app target.",

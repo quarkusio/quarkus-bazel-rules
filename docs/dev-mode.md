@@ -89,6 +89,10 @@ the merged set over **two** channels:
 Both channels derive from `DevModeContextBuilder.devBuildProperties(config)` so they
 cannot drift apart.
 
+The application's `jvm_flags` follow the declared properties on the child command
+line, then the flags of any `continuous_test` targets, then the launcher-owned
+flags. Later flags win.
+
 Unlike the packaged JVM lifecycle — where the properties are scoped around
 augmentation and are gone once the packaged application runs — the dev `-D`
 flags are ordinary system properties (ordinal 400) and stay visible to run-time

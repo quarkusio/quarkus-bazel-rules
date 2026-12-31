@@ -122,6 +122,50 @@ sh_test(
     data = [":app"],
 )
 
+# Quarkus must be the only writer of the package: later changes would invalidate
+# the AOT archive and undo the class-loading configuration.
+quarkus_app(
+    name = "app_packaging",
+    build_properties = {
+        "quarkus.class-loading.parent-first-artifacts": "org.reactivestreams:reactive-streams",
+        "quarkus.package.jar.aot.enabled": "true",
+    },
+    jvm_flags = ["-Dsmoke.jvm.flag=declared value"],
+    tags = ["manual"],
+    version = "1.0.0-SNAPSHOT",
+    deps = [
+        ":lib",
+        "@maven//:io_quarkus_quarkus_kubernetes",
+    ],
+)
+
+sh_test(
+    name = "packaging_test",
+    srcs = ["packaging_test.sh"],
+    args = ["$(JAVABASE)"],
+    data = [
+        ":app_packaging",
+        "@bazel_tools//tools/jdk:current_java_runtime",
+    ],
+    toolchains = ["@bazel_tools//tools/jdk:current_java_runtime"],
+)
+
+# Generated targets inherit the common attributes and JVM flags of the app.
+genquery(
+    name = "generated_manual_targets",
+    expression = "attr(tags, manual, set(:app_packaging_dev))",
+    scope = [":app_packaging_dev"],
+)
+
+sh_test(
+    name = "generated_targets_test",
+    srcs = ["generated_targets_test.sh"],
+    data = [
+        ":app_packaging_dev",
+        ":generated_manual_targets",
+    ],
+)
+
 # Every Quarkus JVM package type must remain a first-class Bazel output. These
 # variants share the same application graph and intentionally omit dev targets.
 quarkus_app(

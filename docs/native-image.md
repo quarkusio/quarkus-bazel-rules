@@ -159,6 +159,21 @@ quoted output name with Bazel's output path and fail if it is missing. The
 Quarkifier preserves argument escapes and extends native metadata exclusion
 patterns to cover Bazel-stamped jars. This lets Quarkus keep Brotli optional.
 
+## Unsupported native settings
+
+Quarkus prepares the sources and Bazel runs `native-image` in a separate action.
+Settings that Quarkus applies while running `native-image` itself have no effect,
+so the build fails when `build_properties` contains one of them:
+
+- `quarkus.native.agent-configuration-apply`
+- `quarkus.native.compression.*`
+- `quarkus.native.container-runtime-options`
+- `quarkus.native.pie`
+- `quarkus.native.reuse-existing`
+
+The same settings in `application.properties` are ignored without an error. Pass
+extra `native-image` flags with `quarkus.native.additional-build-args`.
+
 ## Troubleshooting
 
 ### `native-image` not found / toolchain resolution error

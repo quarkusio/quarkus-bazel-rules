@@ -77,6 +77,12 @@ def run_augmentation(ctx, output_dir, runtime_classpath, conditional_classpath, 
     tool_jar = ctx.file.quarkifier_tool
     jar_args = ctx.actions.args()
     jar_args.add("-Djava.util.logging.manager=org.jboss.logmanager.LogManager")
+
+    # Quarkus records the build JVM's locale in generated classes, and zip
+    # entries store local time. Fix both so hosts produce identical packages.
+    jar_args.add("-Duser.timezone=UTC")
+    jar_args.add("-Duser.language=en")
+    jar_args.add("-Duser.country=")
     jar_args.add("-jar")
     jar_args.add(tool_jar)
     jar_args.add("augmentation")

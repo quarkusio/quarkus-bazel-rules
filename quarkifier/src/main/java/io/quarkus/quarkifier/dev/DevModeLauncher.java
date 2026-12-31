@@ -159,9 +159,7 @@ public final class DevModeLauncher {
         .sorted()
         .map(name -> "-D" + name + "=" + buildProperties.getProperty(name))
         .forEach(cmd::add);
-    if (config.continuousTesting() != null) {
-      cmd.addAll(config.continuousTesting().jvmArgs());
-    }
+    cmd.addAll(config.childJvmArgs());
     jdwpAgentArg(System.getenv(DEBUG_PORT_ENV)).ifPresent(cmd::add);
     cmd.add("-Djava.util.logging.manager=org.jboss.logmanager.LogManager");
     // Required for jboss-threads on Java 24+

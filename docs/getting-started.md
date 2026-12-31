@@ -419,6 +419,20 @@ quarkus_app(
 embed an `app.aot` cache; cache generation remains a separate, JDK-specific
 workflow.
 
+### Kubernetes manifests
+
+With `io.quarkus:quarkus-kubernetes` in the application's dependencies, the
+package directory also contains the generated manifests:
+
+```text
+bazel-bin/helloworld-quarkus-app/kubernetes/kubernetes.yml
+```
+
+Configure them in `application.properties` as usual. Quarkus writes the build
+time into the manifests; set `quarkus.kubernetes.add-build-timestamp=false` to
+keep the output reproducible. Custom resources in `src/main/kubernetes` are not
+merged yet.
+
 ## quarkus_app Attributes
 
 | Attribute | Type | Default | Description |
@@ -426,7 +440,7 @@ workflow.
 | `deps` | `label_list` | (required) | `java_library` and Maven artifact targets |
 | `version` | `string` | `""` | Application version for Quarkus startup banner |
 | `build_properties` | `string_dict` | `{}` | Declared build-time configuration shared with the `_dev`, `_test`, and `_native` targets; see [Declared build-time configuration](#declared-build-time-configuration) |
-| `jvm_flags` | `string_list` | `[]` | JVM flags for runtime execution |
+| `jvm_flags` | `string_list` | `[]` | JVM flags for running the application, also used by `<name>_dev` |
 | `main_class` | `string` | `""` | Override main class (default: Quarkus runner) |
 | `package_type` | `string` | `"fast-jar"` | JVM package layout; see the table above |
 | `dev` | `bool` | `True` | Also create the `<name>_dev` target |
@@ -436,6 +450,11 @@ workflow.
 | `continuous_test` | `label` or `label_list` | `None` | Optional `quarkus_test` target, or ordered list of targets, used by Dev UI continuous testing in `<name>_dev` and by the console-only `<name>_test`; makes both targets `testonly`; requires `dev = True` or `test = True` |
 | `native` | `bool` | `False` | Also create `<name>_native` using `rules_graalvm` |
 | `native_container_build` | `bool` | `False` | Also create `<name>_native` using Docker or Podman |
+
+The generated `_dev`, `_test`, and `_native` targets inherit `tags`, `visibility`,
+`target_compatible_with`, `exec_compatible_with`, and `exec_properties`. For
+example, tagging the application `manual` also keeps its native binary out of
+`bazel build //...`.
 
 The `quarkus_version`, `quarkifier_tool`, and `deployment_deps` attributes are injected automatically by the `@quarkus//:defs.bzl` macros.
 

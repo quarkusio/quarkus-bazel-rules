@@ -1,6 +1,7 @@
 package io.quarkus.quarkifier;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +33,7 @@ import java.util.Objects;
  * @param buildProperties declared hermetic build-time configuration
  * @param applicationModel explicit validated Bazel model JSON
  * @param watchedInputs exact declared inputs watched by the interactive session
+ * @param jvmArgs JVM flags for the dev-mode application process
  * @param continuousTesting settings of a Dev UI or console continuous-test session, or {@code null}
  *     when continuous testing is not configured
  */
@@ -57,6 +59,7 @@ public record QuarkifierConfig(
     Map<String, String> buildProperties,
     Path applicationModel,
     List<Path> watchedInputs,
+    List<String> jvmArgs,
     ContinuousTesting continuousTesting) {
 
   /**
@@ -83,6 +86,18 @@ public record QuarkifierConfig(
       throw new IllegalArgumentException(
           "Continuous testing requires DEV or CONTINUOUS_TEST mode, not " + mode);
     }
+  }
+
+  /**
+   * Returns the declared JVM flags of the interactive process. Test flags come last, so they win
+   * conflicts as they do in a one-shot test run.
+   */
+  public List<String> childJvmArgs() {
+    List<String> args = new ArrayList<>(jvmArgs);
+    if (continuousTesting != null) {
+      args.addAll(continuousTesting.jvmArgs());
+    }
+    return List.copyOf(args);
   }
 
   /**

@@ -124,6 +124,27 @@ class BuildPropertiesTest {
   }
 
   @Test
+  void nativeSourcesRejectSettingsWithoutEffect() {
+    var exception =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                BuildProperties.nativeSourcesOnly(
+                    Map.of(
+                        "quarkus.native.pie", "true",
+                        "quarkus.native.compression.level", "5",
+                        "quarkus.native.additional-build-args", "--verbose"),
+                    null,
+                    null));
+
+    assertTrue(
+        exception
+            .getMessage()
+            .contains("for: quarkus.native.compression.level, quarkus.native.pie."),
+        exception.getMessage());
+  }
+
+  @Test
   void nativeSourcesKeepRunnerSuffix() {
     // NativeSourcesAssembler and the native-image.args rewrite in the native
     // rules both look for "<app>-runner"; dropping the suffix breaks the build.
