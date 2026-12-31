@@ -6,8 +6,13 @@ fail() {
   exit 1
 }
 
-java="$PWD/$1/bin/java"
-[[ "$1" = /* ]] && java="$1/bin/java"
+# JAVABASE is external/<repo> for a hermetic JDK. Bazel 8 and later only stage
+# external repositories next to the main one.
+case "$1" in
+  /*) java="$1/bin/java" ;;
+  *) java="${TEST_SRCDIR}/${1#external/}/bin/java" ;;
+esac
+[[ -x "$java" ]] || fail "No Java runtime at $java"
 output_dir="${TEST_SRCDIR}/${TEST_WORKSPACE}/app_packaging-quarkus-app"
 app_dir="${output_dir}/quarkus-app"
 
@@ -20,8 +25,7 @@ stamped=$(find -L "$output_dir" -name '*processed_*')
 [[ -z "$stamped" ]] || fail "Unexpected stamped jar names: $stamped"
 
 # Working files of the Quarkifier must not be packaged.
-[[ ! -e "${output_dir}/BUILD" && ! -e "${output_dir}/.quarkifier-jars" ]] ||
-  fail "Quarkifier working files are still in $output_dir"
+[[ ! -e "${output_dir}/BUILD" ]] || fail "The project marker is still in $output_dir"
 
 grep -q 'kind: Deployment' "${output_dir}/kubernetes/kubernetes.yml" ||
   fail "The Kubernetes manifests were not generated"

@@ -30,8 +30,12 @@ import java.util.Properties;
  */
 public final class AugmentationExecutor {
 
-  /** Holds the renamed jar links during packaging; removed before the action completes. */
-  private static final String JAR_LINKS_DIR = ".quarkifier-jars";
+  /**
+   * Suffix of the directory that holds the renamed jar links, next to the output directory. The
+   * links stay in place when augmentation ends, because threads that Quarkus is still shutting down
+   * may load classes through them. Bazel discards the directory with the sandbox.
+   */
+  private static final String JAR_LINKS_SUFFIX = ".jars";
 
   /**
    * File that Dekorate, the manifest generator of the Quarkus Kubernetes extensions, looks for to
@@ -58,7 +62,7 @@ public final class AugmentationExecutor {
       }
 
       ClasspathPartition partition = LocalExtensionAppJars.reclassify(partitionClasspath(config));
-      Path jarLinks = outputDir.resolve(JAR_LINKS_DIR);
+      Path jarLinks = outputDir.resolveSibling(outputDir.getFileName() + JAR_LINKS_SUFFIX);
       LoadedApplicationModel loadedModel = buildModel(config, jarLinks);
       ApplicationModel appModel = loadedModel.applicationModel();
 
@@ -86,7 +90,6 @@ public final class AugmentationExecutor {
             }
             runAugmentation(config, partition.localAppJars(), appModel, outputDir);
           } finally {
-            IoUtils.recursiveDelete(jarLinks);
             Files.deleteIfExists(projectMarker);
           }
           config.packageType().validateOutput(outputDir);
@@ -118,6 +121,8 @@ public final class AugmentationExecutor {
     validateModelCompatibility(config.mode(), explicitModel);
     config.packageType().validateCompatibility(config.mode());
     if (config.mode() == AugmentationMode.NORMAL) {
+      // Links of an earlier run remain when the action is not sandboxed.
+      IoUtils.recursiveDelete(jarLinks);
       explicitModel = MavenJarNames.link(explicitModel, jarLinks);
     }
     return new LoadedApplicationModel(

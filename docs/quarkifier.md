@@ -306,8 +306,8 @@ configurable runner suffix. Fast, mutable, and AOT layouts place it under
 
 Quarkus names every packaged library `<groupId>.<file name>`. `rules_jvm_external`
 stamps jars into `processed_<file name>`, so `MavenJarNames` links them under
-their Maven names before augmentation. The links live in the output directory and
-are removed before the action completes.
+their Maven names before augmentation. The links live next to the output
+directory, in `<output-dir>.jars`, and are not a declared output.
 
 The package itself is never modified afterwards. Quarkus alone decides what goes
 into `lib/boot` and `lib/main`, writes `quarkus-application.dat`, and creates the
